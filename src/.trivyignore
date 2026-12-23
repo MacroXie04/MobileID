@@ -21,3 +21,9 @@ CVE-2026-23215
 CVE-2026-23216
 CVE-2026-23229
 CVE-2026-23230
+
+# setuptools CVE-2025-47273 - false match, setuptools is not installed in the image
+# Trivy reads "setuptools==70.3.0" from pip's own pip/_vendor/vendor.txt (pip vendors only
+# pkg_resources from it). There is no setuptools package and no setuptools.package_index
+# module (the vulnerable code) in the image. Drop this once pip's vendor.txt pins >= 78.1.1.
+CVE-2025-47273
