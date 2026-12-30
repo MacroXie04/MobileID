@@ -31,7 +31,7 @@ RUN pip install --upgrade pip "setuptools>=78.1.1" \
 # compiled extensions from /opt/venv. No compilers, no dev headers.
 FROM python:3.12-slim AS runtime
 
-RUN python -m pip install --no-cache-dir --upgrade "setuptools>=78.1.1"
+RUN python -m pip uninstall -y setuptools
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
