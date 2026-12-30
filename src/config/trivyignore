@@ -21,3 +21,7 @@ CVE-2026-23215
 CVE-2026-23216
 CVE-2026-23229
 CVE-2026-23230
+
+# Base-image SBOM still records setuptools 70.3.0 after that package is removed.
+# The runtime virtualenv contains setuptools 84.2.1, above the fixed 78.1.1 release.
+CVE-2025-47273
