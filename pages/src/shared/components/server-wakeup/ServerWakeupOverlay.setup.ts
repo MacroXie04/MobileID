@@ -1,5 +1,5 @@
 import { useServerWakeup } from '@shared/composables/api/useServerWakeup';
-import '@shared/styles/server-wakeup.css';
+import '@shared/styles/server-wakeup/index.css';
 
 export function useServerWakeupOverlaySetup() {
   const { isWakingUp, isChecking, elapsedMs, errorMessage, retryHealthCheck } = useServerWakeup();

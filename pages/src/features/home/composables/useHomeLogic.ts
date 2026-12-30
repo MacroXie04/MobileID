@@ -4,7 +4,7 @@ import { getUserInfo, setUserInfo } from '@auth';
 import { useToken } from '@auth';
 import { useUserInfo } from '@profile';
 import { useBarcodeApi } from '@barcode';
-import { logger } from '@shared/utils/logger';
+import { logger } from '@shared/utils/services/logger';
 
 export function useHomeLogic() {
   // State

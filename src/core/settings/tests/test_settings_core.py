@@ -17,8 +17,8 @@ class SettingsConfigurationTest(TestCase):
     def test_installed_apps_configuration(self):
         """Test that all required apps are installed"""
         required_apps = [
-            "index.apps.IndexConfig",
-            "authn.apps.AuthnConfig",
+            "index.runtime.apps.IndexConfig",
+            "authn.runtime.apps.AuthnConfig",
             "rest_framework",
             "rest_framework_simplejwt",
             "corsheaders",
@@ -64,7 +64,7 @@ class SettingsConfigurationTest(TestCase):
         # Check authentication classes
         auth_classes = settings.REST_FRAMEWORK["DEFAULT_AUTHENTICATION_CLASSES"]
         self.assertIn(
-            "authn.authentication.CookieJWTAuthentication",
+            "authn.runtime.authentication.CookieJWTAuthentication",
             auth_classes,
         )
         self.assertIn(

@@ -1,6 +1,5 @@
 import { ref, readonly } from 'vue';
-import { baseURL } from '@shared/config/config';
-import { logger } from '@shared/utils/logger';
+import { checkServerHealth, POLL_INTERVAL_MS } from './serverHealth';
 
 // Singleton state - shared across all component instances
 const isWakingUp = ref(false);
@@ -9,53 +8,8 @@ const isChecking = ref(false);
 const elapsedMs = ref(0);
 const errorMessage = ref('');
 
-// Configuration
-const HEALTH_CHECK_TIMEOUT_MS = 3000; // 3 seconds initial timeout
-const POLL_INTERVAL_MS = 2000; // Poll every 2 seconds
-
 let pollingTimer: ReturnType<typeof setTimeout> | null = null;
 let elapsedTimer: ReturnType<typeof setInterval> | null = null;
-
-/**
- * Check server health by calling the /health/ endpoint
- * @param {number} timeoutMs - Timeout in milliseconds
- * @returns {Promise<boolean>} - True if server is healthy
- */
-async function checkServerHealth(timeoutMs = HEALTH_CHECK_TIMEOUT_MS): Promise<boolean> {
-  const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
-
-  try {
-    const response = await fetch(`${baseURL}/health/`, {
-      method: 'GET',
-      signal: controller.signal,
-      headers: {
-        Accept: 'application/json',
-      },
-    });
-
-    clearTimeout(timeoutId);
-
-    if (response.ok) {
-      const data = await response.json();
-      return data.status === 'healthy';
-    }
-    return false;
-  } catch (error) {
-    clearTimeout(timeoutId);
-
-    const err = error as Error;
-    if (err.name === 'AbortError') {
-      // Request timed out - likely cold start
-      logger.debug('Health check timed out - server may be cold starting');
-      return false;
-    }
-
-    // Network error or other issue
-    logger.error('Health check failed:', err.message);
-    return false;
-  }
-}
 
 /**
  * Start the elapsed time counter (updates every 100ms)

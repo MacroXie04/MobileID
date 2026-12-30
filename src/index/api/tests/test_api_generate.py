@@ -1,7 +1,7 @@
-from authn.services import create_user_profile
+from authn.services.engine import create_user_profile
 from django.contrib.auth.models import User
 from django.urls import reverse
-from index.repositories import BarcodeRepository, SettingsRepository
+from index.repositories.facades import BarcodeRepository, SettingsRepository
 from rest_framework import status
 from rest_framework.test import APITestCase, APIClient
 from rest_framework_simplejwt.tokens import RefreshToken

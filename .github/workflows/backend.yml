@@ -1,0 +1,121 @@
+name: CI / Backend
+
+on:
+  workflow_call:
+
+jobs:
+  lint:
+    name: Lint / Backend
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Check repository structure
+        run: python3 scripts/check_structure.py
+      - working-directory: ./src
+        run: pip install -r requirements/dev.txt
+      - working-directory: ./src
+        run: black --check .
+      - working-directory: ./src
+        run: ruff check .
+      - working-directory: ./src
+        run: flake8 --config config/flake8.ini .
+
+  migration-file-guard:
+    name: Migrations / File Guard
+    needs: lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - name: Check for modified migration files
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          HEAD_SHA: ${{ github.sha }}
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PUSH_BEFORE_SHA: ${{ github.event.before }}
+        run: |
+          if [ "$EVENT_NAME" = "pull_request" ]; then BASE_SHA="$PR_BASE_SHA"; else BASE_SHA="$PUSH_BEFORE_SHA"; fi
+          ZERO_SHA="0000000000000000000000000000000000000000"
+          if [ -n "$BASE_SHA" ] && [ "$BASE_SHA" != "$ZERO_SHA" ] && git cat-file -e "$BASE_SHA^{commit}" 2>/dev/null; then
+            DIFF_RANGE="$BASE_SHA...$HEAD_SHA"
+          else
+            DIFF_RANGE="$HEAD_SHA^!"
+          fi
+          CHANGED=$(git diff --diff-filter=M --name-only "$DIFF_RANGE" -- 'src/*/migrations/*.py' 'src/*/*/migrations/*.py' | grep -v '__init__.py' || true)
+          if [ -n "$CHANGED" ]; then
+            echo "::error::Migration files changed: $CHANGED"
+            exit 1
+          fi
+
+  migration-check:
+    name: Migrations / State Check
+    needs: lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - working-directory: ./src
+        run: pip install -r requirements/base.txt
+      - working-directory: ./src
+        env:
+          DJANGO_SETTINGS_MODULE: core.settings.modules.dev
+          TESTING: "True"
+        run: python bootstrap/manage.py makemigrations --check --dry-run
+      - working-directory: ./src
+        env:
+          DJANGO_SETTINGS_MODULE: core.settings.modules.dev
+          TESTING: "True"
+        run: python bootstrap/manage.py migrate
+
+  test:
+    name: Tests / Backend
+    needs: lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - working-directory: ./src
+        run: pip install -r requirements/dev.txt
+      - working-directory: ./src
+        env:
+          TESTING: "True"
+          DJANGO_SETTINGS_MODULE: core.settings.modules.dev
+        run: |
+          COVERAGE_FILE=local/.coverage coverage run bootstrap/manage.py test -v 2
+          COVERAGE_FILE=local/.coverage coverage report --fail-under=70
+          COVERAGE_FILE=local/.coverage coverage xml -o local/coverage.xml
+      - uses: actions/upload-artifact@v5
+        with:
+          name: coverage-xml
+          path: src/local/coverage.xml
+          retention-days: 30
+
+  docker-build:
+    name: Build / Backend Image
+    needs: [test, migration-check]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/build-push-action@v6
+        with:
+          context: ./src
+          file: ./src/deploy/backend/Dockerfile
+          push: false
+          load: true
+          tags: mobileid-backend:${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max

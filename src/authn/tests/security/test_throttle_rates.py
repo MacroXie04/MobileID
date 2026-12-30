@@ -3,7 +3,7 @@ from unittest.mock import MagicMock, patch
 from django.conf import settings
 from django.test import TestCase
 
-from authn.throttling import (
+from authn.runtime.throttling import (
     AdminLoginThrottle,
     UsernameRateThrottle,
 )

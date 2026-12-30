@@ -1,11 +1,11 @@
 import { ref } from 'vue';
 import { useRouter } from 'vue-router';
-import { clearAuthCookies, clearAuthStorage } from '@shared/utils/cookie';
-import { logger } from '@shared/utils/logger';
+import { clearAuthCookies, clearAuthStorage } from '@shared/utils/services/cookie';
+import { logger } from '@shared/utils/services/logger';
 import {
   checkAuthenticationError as sharedCheckAuthenticationError,
   refreshToken as sharedRefreshToken,
-} from '@auth/api/tokenRefresh';
+} from '@auth/api/handlers/tokenRefresh';
 
 declare global {
   interface Window {

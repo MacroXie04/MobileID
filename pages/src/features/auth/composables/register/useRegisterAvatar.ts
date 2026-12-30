@@ -1,7 +1,7 @@
 import { ref } from 'vue';
 import type { Ref } from 'vue';
 import { avatarPlaceholder, useImageCropper, validateImageFile } from '@profile';
-import { logger } from '@shared/utils/logger';
+import { logger } from '@shared/utils/services/logger';
 
 interface RegisterAvatarFormData {
   username: string;

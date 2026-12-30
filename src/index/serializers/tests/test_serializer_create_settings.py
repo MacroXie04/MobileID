@@ -3,7 +3,7 @@ from unittest.mock import Mock
 from django.contrib.auth.models import User
 from django.test import TestCase
 
-from index.repositories import BarcodeRepository, SettingsRepository
+from index.repositories.facades import BarcodeRepository, SettingsRepository
 from index.tests.dynamodb_cleanup import DynamoDBCleanupMixin as DynamoDBTestMixin
 
 
@@ -18,7 +18,7 @@ class BarcodeCreateSerializerTest(DynamoDBTestMixin, TestCase):
 
     def test_validate_barcode_strips_whitespace(self):
         """Test that barcode validation strips whitespace"""
-        from index.serializers import BarcodeCreateSerializer
+        from index.serializers.handlers import BarcodeCreateSerializer
 
         serializer = BarcodeCreateSerializer()
         result = serializer.validate_barcode("  test123  ")
@@ -26,7 +26,7 @@ class BarcodeCreateSerializerTest(DynamoDBTestMixin, TestCase):
 
     def test_create_dynamic_barcode(self):
         """Test creating dynamic barcode from 28-digit input"""
-        from index.serializers import BarcodeCreateSerializer
+        from index.serializers.handlers import BarcodeCreateSerializer
 
         data = {"barcode": "1234567890123456789012345678"}  # 28 digits
         context = {"request": Mock(user=self.user)}
@@ -40,7 +40,7 @@ class BarcodeCreateSerializerTest(DynamoDBTestMixin, TestCase):
 
     def test_create_others_barcode(self):
         """Test creating Others type barcode"""
-        from index.serializers import BarcodeCreateSerializer
+        from index.serializers.handlers import BarcodeCreateSerializer
 
         data = {"barcode": "regular-barcode-123"}
         context = {"request": Mock(user=self.user)}
@@ -64,7 +64,7 @@ class UserBarcodeSettingsSerializerTest(DynamoDBTestMixin, TestCase):
 
     def test_field_states_profile_association_not_disabled(self):
         """Test field states: associate_user_profile_disabled is always False"""
-        from index.serializers import UserBarcodeSettingsSerializer
+        from index.serializers.handlers import UserBarcodeSettingsSerializer
 
         settings = SettingsRepository.get_or_create(self.user.id)
         context = {"request": Mock(user=self.user)}
@@ -77,7 +77,7 @@ class UserBarcodeSettingsSerializerTest(DynamoDBTestMixin, TestCase):
 
     def test_barcode_choices_includes_all_types(self):
         """Test barcode choices include all barcode types"""
-        from index.serializers import UserBarcodeSettingsSerializer
+        from index.serializers.handlers import UserBarcodeSettingsSerializer
 
         # Create barcodes of different types
         dynamic_barcode = BarcodeRepository.create(

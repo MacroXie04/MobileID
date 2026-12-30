@@ -66,7 +66,7 @@ class HealthCheckTest(TestCase):
         self.assertEqual(data["status"], "alive")
         self.assertEqual(data["probe"], "liveness")
 
-    @patch("core.health.views._describe_required_tables")
+    @patch("core.health.api.views._describe_required_tables")
     def test_readiness_check_dynamodb_failure_returns_503(self, mock_tables):
         mock_tables.side_effect = Exception("DynamoDB unavailable")
 

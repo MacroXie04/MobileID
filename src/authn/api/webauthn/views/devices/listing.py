@@ -11,7 +11,7 @@ from rest_framework.response import Response
 from rest_framework_simplejwt.token_blacklist.models import OutstandingToken
 
 from authn.models import LoginAuditLog
-from authn.session_revocation import CURRENT_SESSION_IAT_LEEWAY_SECONDS
+from authn.runtime.session_revocation import CURRENT_SESSION_IAT_LEEWAY_SECONDS
 
 from .utils import _get_current_session_iat, _parse_device_info
 

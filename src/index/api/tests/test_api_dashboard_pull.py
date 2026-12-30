@@ -1,5 +1,5 @@
 from django.urls import reverse
-from index.repositories import BarcodeRepository, SettingsRepository
+from index.repositories.facades import BarcodeRepository, SettingsRepository
 from rest_framework import status
 
 from index.api.tests.test_api_dashboard_base import BarcodeDashboardTestBase

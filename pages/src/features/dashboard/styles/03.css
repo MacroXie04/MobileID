@@ -1,0 +1,148 @@
+.activity-details .md-typescale-body-small {
+    color: var(--md-sys-color-on-surface-variant);
+}
+
+.empty-activity {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: var(--md-sys-spacing-6);
+    gap: var(--md-sys-spacing-3);
+    color: var(--md-sys-color-on-surface-variant);
+}
+
+.empty-activity md-icon {
+    font-size: 48px;
+    opacity: 0.5;
+}
+
+/* Settings Items */
+.setting-item {
+    background: var(--md-sys-color-surface-container);
+    transition: all 0.2s ease;
+    border: 1px solid transparent;
+}
+
+.setting-item.enhanced {
+    position: relative;
+    overflow: hidden;
+}
+
+.setting-header {
+    flex: 1;
+}
+
+.setting-icon-wrapper {
+    width: 48px;
+    height: 48px;
+    background: var(--md-sys-color-primary-container);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.2s ease;
+}
+
+.setting-icon-wrapper md-icon {
+    color: var(--md-sys-color-on-primary-container);
+}
+
+/* Save indicator */
+.save-indicator md-circular-progress {
+    --md-circular-progress-size: 20px;
+}
+
+/* Filter Bar */
+.search-field {
+    min-width: 200px;
+}
+
+.sort-select {
+    min-width: 150px;
+}
+
+/* .filter-controls relocated to BarcodeFilterBar.vue (scoped). */
+
+/* ============================================ Barcode Card - Redesigned Layout ============================================ */
+/* .barcode-card and its sub-elements (header, type-icon, title, id, active-badge,
+   meta, stats-row, .stat-item, daily-limit section + .limit-* controls, card-actions)
+   relocated to scoped styles in BarcodeListItem.vue / BarcodeDailyLimitControl.vue.
+   The barcode-portion of the @media (max-width: 600px) block moved with them. */
+
+/* .stat-value / .stat-label are SHARED with SettingsCard (.stat-card) — kept global. */
+.stat-value {
+    font-weight: 600;
+    color: var(--md-sys-color-on-surface);
+}
+
+.stat-label {
+    color: var(--md-sys-color-on-surface-variant);
+}
+
+/* Barcodes Grid — applied on the parent BarcodesListCard <transition-group>; kept
+   global because the parent still imports this stylesheet. */
+.barcodes-grid {
+    display: grid;
+    gap: var(--md-sys-spacing-4);
+}
+
+/* Badge overrides */
+.badge-active {
+    background: var(--md-sys-color-primary);
+    color: var(--md-sys-color-on-primary);
+}
+
+.badge-shared {
+    background: var(--md-sys-color-secondary-container);
+    color: var(--md-sys-color-on-secondary-container);
+}
+
+.badge-addon {
+    background: var(--md-sys-color-tertiary-container);
+    color: var(--md-sys-color-on-tertiary-container);
+}
+
+.md-badge md-icon {
+    font-size: 14px;
+}
+
+.barcode-id {
+    font-family: 'Roboto Mono', monospace;
+    color: var(--md-sys-color-on-surface-variant);
+}
+
+.owner-label {
+    color: var(--md-sys-color-primary);
+    font-weight: 500;
+}
+
+.stat {
+    color: var(--md-sys-color-on-surface-variant);
+    font-size: var(--md-sys-typescale-body-small-size);
+}
+
+.stat md-icon {
+    font-size: 16px;
+}
+
+/* Scanner Container */
+.scanner-header md-icon {
+    color: var(--md-sys-color-primary);
+}
+
+.scanner-viewport {
+    position: relative;
+    width: 100%;
+    max-width: 600px;
+    margin: 0 auto;
+    aspect-ratio: 4/3;
+    background: #000;
+    overflow: hidden;
+}
+
+.scanner-viewport video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}

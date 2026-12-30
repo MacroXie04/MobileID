@@ -1,0 +1,128 @@
+.scanner-overlay {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+
+.scanner-frame {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 80%;
+    height: 60%;
+    border: 3px solid var(--md-sys-color-primary);
+    border-radius: var(--md-sys-shape-corner-medium);
+    box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.5);
+}
+
+/* .empty-state-box / .md-empty-state-icon relocated to BarcodesEmptyState.vue (scoped). */
+
+/* Camera select */
+.camera-select {
+    min-width: 200px;
+}
+
+/* .camera-select-inline and .no-camera-text moved to
+   ScannerDetectionSettingsList.vue's scoped <style>. */
+
+/* Add Barcode Card Styles */
+.transfer-form {
+    display: flex;
+    flex-direction: column;
+}
+
+.transfer-form .full-width, .full-width {
+    width: 100%;
+}
+
+/* .form-grid, .select-label, .avatar-textarea, .transfer-textarea, .helper-text,
+   and .error-text moved to the scoped <style> of DynamicBarcodeForm.vue /
+   TransferBarcodeForm.vue (add-barcode form fields). */
+
+.scanner-section {
+    border-top: 1px solid var(--md-sys-color-outline-variant);
+    background: var(--md-sys-color-surface-container-lowest);
+}
+
+/* Transitions */
+.list-enter-active, .list-leave-active, .list-move {
+    transition: all 0.3s ease;
+}
+
+.list-enter-from {
+    opacity: 0;
+    transform: translateX(-30px);
+}
+
+.list-leave-to {
+    opacity: 0;
+    transform: translateX(30px);
+}
+
+.slide-down-enter-active, .slide-down-leave-active {
+    transition: all 0.3s ease;
+}
+
+.slide-down-enter-from {
+    transform: translate(-50%, -100%);
+    opacity: 0;
+}
+
+.slide-down-leave-to {
+    transform: translate(-50%, -100%);
+    opacity: 0;
+}
+
+.fade-enter-active, .fade-leave-active {
+    transition: opacity 0.3s ease;
+}
+
+.fade-enter-from, .fade-leave-to {
+    opacity: 0;
+}
+
+.expand-enter-active, .expand-leave-active {
+    transition: all 0.3s ease;
+    max-height: 600px;
+    overflow: hidden;
+}
+
+.expand-enter-from, .expand-leave-to {
+    max-height: 0;
+    opacity: 0;
+}
+
+.scale-fade-enter-active, .scale-fade-leave-active {
+    transition: all 0.3s ease;
+}
+
+.scale-fade-enter-from {
+    opacity: 0;
+    transform: scale(0.95);
+}
+
+.scale-fade-leave-to {
+    opacity: 0;
+    transform: scale(0.95);
+}
+
+/* Pulse animation */
+@keyframes pulse {
+    0% {
+        transform: scale(1);
+        opacity: 1;
+    }
+    50% {
+        transform: scale(1.1);
+        opacity: 0.8;
+    }
+    100% {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+.pulse {
+    animation: none;
+}

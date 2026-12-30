@@ -47,7 +47,7 @@ const routes: RouteRecordRaw[] = [
   {
     path: '/dashboard',
     name: 'dashboard',
-    component: () => import('@dashboard/views/MobileIDDashboardView.vue'),
+    component: () => import('@dashboard/views/view/MobileIDDashboardView.vue'),
     meta: { requiresAuth: true, requiresActivation: true, feature: 'dashboard' },
   },
   {

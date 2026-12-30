@@ -2,7 +2,7 @@ import type { UserProfile } from '@profile';
 
 // Canonical definition lives in the domain-neutral shared layer; re-exported here
 // so `@auth` consumers keep importing `ApiErrorData` from the auth barrel.
-export type { ApiErrorData } from '@shared/api/client';
+export type { ApiErrorData } from '@shared/api/services/client';
 
 export interface AuthUser {
   id?: number | string;

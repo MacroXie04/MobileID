@@ -1,10 +1,10 @@
 import { onMounted, reactive, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { establishAuthenticatedSession, login } from '@auth';
-import { ApiError } from '@shared/api/client';
+import { ApiError } from '@shared/api/services/client';
 import { setUserInfo } from '@auth';
 import { useLoginValidation } from '@auth/composables/login/useLoginValidation';
-import { logger } from '@shared/utils/logger';
+import { logger } from '@shared/utils/services/logger';
 
 export function useLoginLogic() {
   const router = useRouter();

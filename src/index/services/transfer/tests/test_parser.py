@@ -8,7 +8,7 @@ JPEG). These tests pin the happy path plus each of those failure modes.
 
 from django.test import SimpleTestCase
 
-from index.services.transfer import TransferBarcodeParser
+from index.services.transfer.engine import TransferBarcodeParser
 
 FULL_HTML = """
 <div>

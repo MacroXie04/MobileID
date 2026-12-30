@@ -1,6 +1,6 @@
 from django.contrib.auth.models import User
 from django.urls import reverse
-from index.repositories import BarcodeRepository
+from index.repositories.facades import BarcodeRepository
 from rest_framework import status
 from rest_framework.test import APITestCase, APIClient
 from rest_framework_simplejwt.tokens import RefreshToken

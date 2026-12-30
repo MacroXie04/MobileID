@@ -2,7 +2,7 @@ from django.contrib import admin
 from django.utils import timezone
 from django.utils.html import format_html
 
-from ..models import BarcodeUsage
+from ..models.records import BarcodeUsage
 
 
 @admin.register(BarcodeUsage)

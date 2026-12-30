@@ -9,7 +9,7 @@ request stack.
 from django.http import HttpResponse
 from django.test import RequestFactory, TestCase, override_settings
 
-from core.middleware.csp import ContentSecurityPolicyMiddleware
+from core.middleware.modules.csp import ContentSecurityPolicyMiddleware
 
 
 def _run(**response_kwargs):

@@ -6,7 +6,7 @@ DynamoDB data persists across test methods and test classes within the same
 test run. This module provides cleanup helpers to ensure test isolation.
 """
 
-from core.dynamodb.client import get_table
+from core.dynamodb.runtime.client import get_table
 
 
 def _clear_table(table_key: str) -> None:
@@ -44,7 +44,7 @@ class DynamoDBCleanupMixin:
     Clears all DynamoDB tables at the start of each test to ensure isolation.
     Must be mixed in with a class that has setUp (Django TestCase).
 
-    Use alongside core.dynamodb.testing.DynamoDBTestMixin (which creates tables
+    Use alongside core.dynamodb.runtime.testing.DynamoDBTestMixin (which creates tables
     in setUpClass). This mixin handles per-test data cleanup.
     """
 

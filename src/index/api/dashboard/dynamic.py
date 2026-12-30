@@ -3,11 +3,11 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from index.serializers import (
+from index.serializers.handlers import (
     BarcodeSerializer,
     DynamicBarcodeWithProfileSerializer,
 )
-from index.services.transactions import TransactionService
+from index.services.transactions.engine import TransactionService
 
 
 class DynamicBarcodeCreateAPIView(APIView):

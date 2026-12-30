@@ -1,0 +1,140 @@
+html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    -webkit-text-size-adjust: 100%;
+}
+
+body {
+    margin: 0;
+    font-family: var(--md-sys-typescale-font-family);
+    background-color: var(--md-sys-color-background);
+    color: var(--md-sys-color-on-background);
+}
+
+.md-block {
+    display: block;
+}
+
+.md-flex {
+    display: flex;
+}
+
+.md-grid {
+    display: grid;
+}
+
+.md-inline-flex {
+    display: inline-flex;
+}
+
+.md-inline-block {
+    display: inline-block;
+}
+
+.md-flex-row {
+    flex-direction: row;
+}
+
+.md-flex-column {
+    flex-direction: column;
+}
+
+.md-flex-wrap {
+    flex-wrap: wrap;
+}
+
+.md-flex-nowrap {
+    flex-wrap: nowrap;
+}
+
+.md-flex-1 {
+    flex: 1 1 0%;
+}
+
+.md-items-start {
+    align-items: flex-start;
+}
+
+.md-items-end {
+    align-items: flex-end;
+}
+
+.md-items-center {
+    align-items: center;
+}
+
+.md-items-baseline {
+    align-items: baseline;
+}
+
+.md-items-stretch {
+    align-items: stretch;
+}
+
+.md-justify-start {
+    justify-content: flex-start;
+}
+
+.md-justify-end {
+    justify-content: flex-end;
+}
+
+.md-justify-center {
+    justify-content: center;
+}
+
+.md-justify-between {
+    justify-content: space-between;
+}
+
+.md-justify-around {
+    justify-content: space-around;
+}
+
+.md-w-full {
+    width: 100%;
+}
+
+.md-h-full {
+    height: 100%;
+}
+
+.md-w-screen {
+    width: 100vw;
+}
+
+.md-h-screen {
+    height: 100vh;
+}
+
+.md-m-0 {
+    margin: var(--md-sys-spacing-0);
+}
+
+.md-m-1 {
+    margin: var(--md-sys-spacing-1);
+}
+
+.md-m-2 {
+    margin: var(--md-sys-spacing-2);
+}
+
+.md-m-3 {
+    margin: var(--md-sys-spacing-3);
+}
+
+.md-m-4 {
+    margin: var(--md-sys-spacing-4);
+}
+
+.md-m-5 {
+    margin: var(--md-sys-spacing-5);
+}
+
+.md-m-6 {
+    margin: var(--md-sys-spacing-6);
+}
+
+.md-m-auto {
+    margin: auto;
+}

@@ -2,7 +2,7 @@ from django.contrib import admin
 from django.utils.html import format_html
 
 from .inlines import BarcodeUsageInline, BarcodeUserProfileInline
-from ..models import Barcode
+from ..models.records import Barcode
 
 
 @admin.register(Barcode)

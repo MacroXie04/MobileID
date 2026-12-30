@@ -1,5 +1,5 @@
 from authn.models import UserProfile
-from authn.services import create_user_profile
+from authn.services.engine import create_user_profile
 from django.contrib.auth.models import User
 from django.test import TestCase
 

@@ -18,12 +18,12 @@ vi.mock('vue-router', () => ({
   useRouter: () => ({ push: mockRouterPush }),
 }));
 
-vi.mock('@shared/utils/cookie', () => ({
+vi.mock('@shared/utils/services/cookie', () => ({
   clearAuthCookies: () => mockClearAuthCookies(),
   clearAuthStorage: () => mockClearAuthStorage(),
 }));
 
-vi.mock('@auth/api/tokenRefresh', () => ({
+vi.mock('@auth/api/handlers/tokenRefresh', () => ({
   checkAuthenticationError: (...args: unknown[]) => mockCheckAuthenticationError(...args),
   refreshToken: () => mockRefreshToken(),
 }));

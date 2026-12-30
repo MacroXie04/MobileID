@@ -37,6 +37,10 @@ export function useRegisterLogic() {
     validateSingleField(field, formData.value);
   }
 
+  function updateFormField(field: 'username' | 'name' | 'password1' | 'password2', value: string) {
+    formData.value[field] = value;
+  }
+
   const { handleSubmit } = useRegisterSubmit({
     formData,
     errors,
@@ -78,6 +82,7 @@ export function useRegisterLogic() {
     handleFileSelect: registerAvatar.handleFileSelect,
     clearError,
     validateField,
+    updateFormField,
     handleSubmit,
 
     // Cropper methods

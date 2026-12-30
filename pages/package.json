@@ -4,17 +4,17 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "yarn typecheck && vite build",
-    "preview": "vite preview",
-    "lint": "eslint src",
+    "dev": "vite --config config/build/vite.config.ts",
+    "build": "yarn typecheck && vite build --config config/build/vite.config.ts",
+    "preview": "vite preview --config config/build/vite.config.ts",
+    "lint": "eslint --config config/lint/eslint.config.js src",
     "format": "prettier --write .",
-    "typecheck": "vue-tsc --noEmit -p tsconfig.app.json && vue-tsc --noEmit -p tsconfig.test.json && tsc --noEmit -p tsconfig.node.json",
-    "test": "vitest",
-    "test:unit": "vitest run",
-    "test:e2e": "playwright test",
-    "test:e2e:ci": "playwright test --reporter=list",
-    "test:e2e:preview": "playwright test --config=playwright.preview.config.ts"
+    "typecheck": "vue-tsc --noEmit -p config/typescript/tsconfig.app.json && vue-tsc --noEmit -p config/typescript/tsconfig.test.json && tsc --noEmit -p config/typescript/tsconfig.node.json",
+    "test": "vitest --config config/test/vitest.config.ts",
+    "test:unit": "vitest run --config config/test/vitest.config.ts",
+    "test:e2e": "playwright test --config config/test/playwright.config.ts",
+    "test:e2e:ci": "playwright test --config config/test/playwright.config.ts --reporter=list",
+    "test:e2e:preview": "playwright test --config config/test/playwright.preview.config.ts"
   },
   "dependencies": {
     "@fontsource/material-symbols-outlined": "^5.2.39",

@@ -1,122 +1,59 @@
-# ===================================================================
-#  MobileID Project - Comprehensive .gitignore
-#  Covers Django (Python) backend and Vue.js frontend
-# ===================================================================
-
-# ===================================================================
-#  OPERATING SYSTEM FILES
-# ===================================================================
-
-# macOS
+# Operating systems
 .DS_Store
 .DS_Store?
 ._*
 .Spotlight-V100
 .Trashes
-ehthumbs.db
-Thumbs.db
 .AppleDouble
 .LSOverride
-Icon
 .DocumentRevisions-V100
 .fseventsd
 .TemporaryItems
 .apdisk
-
-# Windows
-Thumbs.db
-Thumbs.db:encryptable
-ehthumbs.db
-ehthumbs_vista.db
-*.tmp
-*.temp
+Thumbs.db*
+ehthumbs*.db
 Desktop.ini
 $RECYCLE.BIN/
-*.cab
-*.msi
-*.msix
-*.msm
-*.msp
-*.lnk
-
-# Linux
+*.tmp
+*.temp
 *~
 .fuse_hidden*
 .directory
 .Trash-*
 .nfs*
 
-# ===================================================================
-#  IDE & EDITOR FILES
-# ===================================================================
-
-# Visual Studio Code
+# Editors and IDEs
 .vscode/*
 !.vscode/settings.json
 !.vscode/tasks.json
 !.vscode/launch.json
 !.vscode/extensions.json
 !.vscode/*.code-snippets
+.vscode-test/
 .history/
-
-# Visual Studio
-*.sln
-*.suo
-*.ntvs*
-*.njsproj
-
-# IntelliJ IDEA / PyCharm / WebStorm
 .idea/
+.idea_modules/
 *.iml
 *.ipr
 *.iws
-*.iws
-.idea_modules/
-
-# Sublime Text
-*.sublime-project
-*.sublime-workspace
-*.sublime-settings
-
-# Vim
+*.sublime-*
 *.swp
 *.swo
-*~
-
-# Emacs
-*~
 \#*\#
-/.emacs.desktop
-/.emacs.desktop.lock
-*.elc
-auto-save-list
-tramp
 .\#*
-
-# Atom
+.emacs.desktop*
+*.elc
 .atom/
-
-# Brackets
 .brackets.json
 
-# ===================================================================
-#  PYTHON & DJANGO (Backend)
-# ===================================================================
-
-# Byte-compiled / optimized / DLL files
+# Python bytecode and packaging
 __pycache__/
 *.py[cod]
 *$py.class
 *.so
-
-# C extensions
-*.c
-
-# Distribution / packaging
 .Python
 build/
 develop-eggs/
-dist/
 downloads/
 eggs/
 .eggs/
@@ -128,390 +65,115 @@ var/
 wheels/
 share/python-wheels/
 *.egg-info/
-.installed.cfg
 *.egg
+.installed.cfg
 MANIFEST
-
-# PyInstaller
 *.manifest
 *.spec
-
-# Installer logs
 pip-log.txt
 pip-delete-this-directory.txt
 
-# Unit test / coverage reports
+# Python test, type-checking, and tooling artifacts
 htmlcov/
 .tox/
 .nox/
 .coverage
 .coverage.*
-.cache
-nosetests.xml
 coverage.xml
 *.cover
 *.py,cover
 .hypothesis/
 .pytest_cache/
-cover/
-
-# Translations
-*.mo
-*.pot
-
-# Django stuff:
-*.log
-local_settings.py
-db.sqlite3
-db.sqlite3-journal
-src/db.sqlite3
-src/*.sqlite3
-
-# Flask stuff:
-instance/
-.webassets-cache
-
-# Scrapy stuff:
-.scrapy
-
-# Sphinx documentation
-docs/_build/
-
-# PyBuilder
-.pybuilder/
-target/
-
-# Jupyter Notebook
-.ipynb_checkpoints
-
-# IPython
-profile_default/
-ipython_config.py
-
-# pyenv
-.python-version
-
-# pipenv
-Pipfile.lock
-
-# poetry
-poetry.lock
-
-# pdm
-.pdm.toml
-
-# PEP 582
-__pypackages__/
-
-# Celery stuff
-celerybeat-schedule
-celerybeat.pid
-
-# SageMath parsed files
-*.sage.py
-
-# Environments
-.env
-.venv
-env/
-venv/
-ENV/
-env.bak/
-venv.bak/
-virtualenv/
-.conda/
-
-# Spyder project settings
-.spyderproject
-.spyproject
-
-# Rope project settings
-.ropeproject
-
-# mkdocs documentation
-/site
-
-# mypy
 .mypy_cache/
 .dmypy.json
 dmypy.json
-
-# Pyre type checker
+.ruff_cache/
 .pyre/
-
-# pytype static type analyzer
 .pytype/
-
-# Cython debug symbols
+.pybuilder/
+target/
+.ipynb_checkpoints
+__pypackages__/
 cython_debug/
+.nosync
 
-# Django specific
-src/staticfiles/
-src/media/
-src/static/
-src/static_root/
-
-# ===================================================================
-#  JAVASCRIPT & NODE.JS (Frontend)
-# ===================================================================
-
-# Dependencies
-node_modules/
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-lerna-debug.log*
-.pnpm-debug.log*
-
-# Runtime data
-pids
-*.pid
-*.seed
-*.pid.lock
-
-# Coverage directory used by tools like istanbul
-coverage/
-*.lcov
-
-# nyc test coverage
-.nyc_output
-
-# Playwright artifacts
-pages/test-results/
-pages/playwright-report/
-pages/playwright/.cache/
-
-# Grunt intermediate storage
-.grunt
-
-# Bower dependency directory
-bower_components
-
-# node-waf configuration
-.lock-wscript
-
-# Compiled binary addons
-build/Release
-
-# Dependency directories
-jspm_packages/
-
-# TypeScript cache
-*.tsbuildinfo
-
-# Optional npm cache directory
-.npm
-
-# Optional eslint cache
-.eslintcache
-
-# Optional stylelint cache
-.stylelintcache
-
-# Microbundle cache
-.rpt2_cache/
-.rts2_cache_cjs/
-.rts2_cache_es/
-.rts2_cache_umd/
-
-# Optional REPL history
-.node_repl_history
-
-# Output of 'npm pack'
-*.tgz
-
-# Yarn Integrity file
-.yarn-integrity
-
-# dotenv environment variable files
-.env.development.local
-.env.test.local
-.env.production.local
-.env.local
-*.local
-
-# parcel-bundler cache
-.cache
-.parcel-cache
-
-# Next.js build output
-.next
-out
-
-# Nuxt.js build / generate output
-.nuxt
-dist
-
-# Gatsby files
-.cache/
-public
-
-# Vuepress build output
-.vuepress/dist
-
-# Serverless directories
-.serverless/
-
-# FuseBox cache
-.fusebox/
-
-# DynamoDB Local files
-.dynamodb/
-
-# TernJS port file
-.tern-port
-
-# Stores VSCode versions used for testing VSCode extensions
-.vscode-test
-
-# yarn v2
-.yarn/cache
-.yarn/unplugged
-.yarn/build-state.yml
-.yarn/install-state.gz
-.pnp.*
-
-# ===================================================================
-#  VUE.JS SPECIFIC
-# ===================================================================
-
-# Vue.js build output
-pages/dist/
-pages/build/
-pages/.output/
-pages/dist-ssr/
-
-# Vue CLI
-.vue-cli-service
-
-# ===================================================================
-#  BUILD ARTIFACTS & TEMPORARY FILES
-# ===================================================================
-
-# Temporary files
-*.tmp
-*.temp
-*.bak
-*.backup
-*.orig
-*.rej
-*.swp
-*.swo
-*~
-
-# Archive files
-*.7z
-*.dmg
-*.gz
-*.iso
-*.jar
-*.rar
-*.tar
-*.zip
-
-# Logs
-logs
-*.log
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-lerna-debug.log*
-
-# Runtime data
-pids
-*.pid
-*.seed
-*.pid.lock
-
-# Directory for instrumented libs generated by jscoverage/JSCover
-lib-cov
-
-# Coverage directory used by tools like istanbul
-coverage
-*.lcov
-
-# Grunt intermediate storage
-.grunt
-
-# Bower dependency directory
-bower_components
-
-# node-waf configuration
-.lock-wscript
-
-# Compiled binary addons
-build/Release
-
-# Dependency directories
-node_modules/
-jspm_packages/
-
-# Optional npm cache directory
-.npm
-
-# Optional eslint cache
-.eslintcache
-
-# Microbundle cache
-.rpt2_cache/
-.rts2_cache_cjs/
-.rts2_cache_es/
-.rts2_cache_umd/
-
-# Optional REPL history
-.node_repl_history
-
-# Output of 'npm pack'
-*.tgz
-
-# Yarn Integrity file
-.yarn-integrity
-
-# dotenv environment variables file
-.env
-.env.test
-
-# parcel-bundler cache
-.cache
-.parcel-cache
-
-# next.js build output
-.next
-
-# nuxt.js build output
-.nuxt
-
-# vuepress build output
-.vuepress/dist
-
-# Serverless directories
-.serverless
-
-# FuseBox cache
-.fusebox/
-
-# DynamoDB Local files
-.dynamodb/
-
-# TernJS port file
-.tern-port
-
-# Stores VSCode versions used for testing VSCode extensions
-.vscode-test
-
-# ===================================================================
-#  SECURITY & SENSITIVE FILES
-# ===================================================================
-
-# Environment variables
+# Virtual environments and environment files
 .env
 .env.local
 .env.development.local
 .env.test.local
 .env.production.local
 .env.*.local
+.venv
+.conda/
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+virtualenv/
+.python-version
+Pipfile.lock
+poetry.lock
+.pdm.toml
 
-# Secrets and keys
+# Django and local data
+*.log
+local_settings.py
+*.db
+*.sqlite
+*.sqlite3
+src/staticfiles/
+src/media/
+src/static_root/
+docs/_build/
+instance/
+.dynamodb/
+cloudsql-exports/
+!cloudsql-exports/
+
+# Node dependencies and logs
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+lerna-debug.log*
+.pnpm-debug.log*
+.pnpm-store/
+.npm
+.eslintcache
+.stylelintcache
+.node_repl_history
+*.tgz
+.yarn-integrity
+.yarn/cache
+.yarn/unplugged
+.yarn/build-state.yml
+.yarn/install-state.gz
+.pnp.*
+
+# Frontend builds and test output
+pages/dist/
+pages/build/
+pages/.output/
+pages/dist-ssr/
+pages/test-results/
+pages/playwright-report/
+pages/playwright/.cache/
+coverage/
+*.lcov
+.nyc_output
+*.tsbuildinfo
+.parcel-cache/
+.cache/
+.next/
+.nuxt/
+.vuepress/dist/
+.serverless/
+.fusebox/
+.tern-port
+
+# Local secrets
 *.key
 *.pem
 *.p12
@@ -519,47 +181,11 @@ jspm_packages/
 secrets.json
 config.json
 
-# Database files
-*.db
-*.sqlite
-*.sqlite3
-
-# ===================================================================
-#  PROJECT-SPECIFIC IGNORES
-# ===================================================================
-
-# Django static and media files (should be generated on server)
-src/staticfiles/
-/src/staticfiles/
-src/media/
-src/static_root/
-
-# Vue.js build artifacts
-pages/dist/
-pages/build/
-pages/.output/
-
-# ===================================================================
-#  FILES TO COMMIT (IMPORTANT!)
-# ===================================================================
-# DO NOT ignore these files - they should be committed:
-#
-# - requirements.txt              (Python dependencies)
-# - pages/package.json           (Node.js dependencies)
-# - pages/package-lock.json      (npm lock file)
-# - pages/yarn.lock              (yarn lock file)
-# - .env.example                 (environment template)
-# - README.md                    (project documentation)
-# - SECURITY.md                  (security policy)
-# ===================================================================
-
-# ===================================================================
-#  LOCAL AI ASSISTANT / AGENT METADATA
-# ===================================================================
+# Local AI and assistant metadata
 /AGENTS.md
 /CLAUDE.md
 /GEMINI.md
-/.github/copilot-instructions.md
+/.github/guidance/copilot-instructions.md
 /.agent/
 /.agents/
 /.claude/
@@ -567,14 +193,7 @@ pages/.output/
 /.cursor/
 /.continue/
 /.windsurf/
-/pages/.vite/deps/_metadata.json
-/pages/.vite/deps/package.json
-
-
-# ===================================================================
-#  Database Exports
-# ===================================================================
-!/cloudsql-exports/
+/pages/.vite/
 
 # Personal notes
 back.md

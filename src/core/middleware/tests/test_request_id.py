@@ -3,8 +3,8 @@ import logging
 from django.http import HttpResponse
 from django.test import RequestFactory, SimpleTestCase
 
-from core.logging import RequestIdFilter
-from core.middleware.request_id import RequestIdMiddleware
+from core.runtime.logging import RequestIdFilter
+from core.middleware.modules.request_id import RequestIdMiddleware
 
 
 class RequestIdMiddlewareTests(SimpleTestCase):
