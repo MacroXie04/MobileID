@@ -14,9 +14,10 @@ class DynamoDBTestRunner(DiscoverRunner):
     def _add_path(self, suite, source_root, path):
         test_files = [path] if path.is_file() else sorted(path.rglob("test_*.py"))
         for test_file in test_files:
-            module_name = ".".join(
-                test_file.relative_to(source_root).with_suffix("").parts
-            )
+            relative = test_file.relative_to(source_root)
+            if set(relative.parts) & {".venv", "local", "__pycache__"}:
+                continue
+            module_name = ".".join(relative.with_suffix("").parts)
             module = importlib.import_module(module_name)
             suite.addTests(self.test_loader.loadTestsFromModule(module))
 
@@ -25,6 +26,12 @@ class DynamoDBTestRunner(DiscoverRunner):
         source_root = Path(__file__).resolve().parents[2]
         for label in test_labels or ["."]:
             path = source_root / label
+            if set(path.relative_to(source_root).parts) & {
+                ".venv",
+                "local",
+                "__pycache__",
+            }:
+                continue
             if path.is_dir():
                 self._add_path(suite, source_root, path)
             elif path.is_file():

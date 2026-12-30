@@ -1,0 +1,11 @@
+{
+  "@": "./src",
+  "@app": "./src/app",
+  "@auth": "./src/features/auth",
+  "@barcode": "./src/features/barcode",
+  "@dashboard": "./src/features/dashboard",
+  "@home": "./src/features/home",
+  "@mobile-id": "./src/features/mobile-id",
+  "@profile": "./src/features/profile",
+  "@shared": "./src/shared"
+}

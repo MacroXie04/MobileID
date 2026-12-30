@@ -22,7 +22,7 @@ RUN python -m venv /opt/venv
 ENV PATH="/opt/venv/bin:$PATH"
 
 COPY requirements/base.txt /tmp/requirements.txt
-RUN pip install --upgrade pip \
+RUN pip install --upgrade pip "setuptools>=78.1.1" \
     && pip install -r /tmp/requirements.txt
 
 
