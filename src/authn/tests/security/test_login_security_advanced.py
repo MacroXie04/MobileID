@@ -1,5 +1,5 @@
-from authn.repositories import SecurityRepository
-from authn.services import create_user_profile
+from authn.repositories.facades import SecurityRepository
+from authn.services.engine import create_user_profile
 from django.contrib.auth.models import User
 from django.core.cache import cache
 from django.urls import reverse

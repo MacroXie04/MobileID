@@ -1,6 +1,6 @@
 import { register } from '@auth';
-import { ApiError } from '@shared/api/client';
-import { logger } from '@shared/utils/logger';
+import { ApiError } from '@shared/api/services/client';
+import { logger } from '@shared/utils/services/logger';
 
 export function useRegisterSubmit({
   formData,

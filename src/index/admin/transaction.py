@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from ..models import Transaction
+from ..models.records import Transaction
 
 
 @admin.register(Transaction)

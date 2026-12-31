@@ -1,47 +1,41 @@
 # MobileID
 
-MobileID is a monorepo for a Django API and a Vue/Vite single-page app used for mobile identification, PDF417 barcode generation, profile management, and device-aware authentication flows.
+MobileID is a Django and Vue monorepo for mobile identification, barcode generation,
+profile management, and device-aware authentication workflows.
 
-## Structure
+The backend is a Django REST API in `src/`. The frontend is a Vue 3, Vite, and
+TypeScript single-page app in `pages/`. SQL stores users, sessions, profiles, and
+authentication state; DynamoDB stores barcodes, transactions, settings, and
+security-support data.
 
-- `src/`: Django backend, settings, REST endpoints, DynamoDB helpers, and backend tests.
-- `pages/`: Vue 3 SPA, feature-organized frontend code, colocated unit tests, Playwright e2e tests, and `vercel.json` SPA rewrites.
-- `docker-compose.yml`: local backend stack with Django, Postgres, and DynamoDB Local.
-- `.github/workflows/ci.yml`: primary CI workflow for lint, tests, builds, and security checks.
+## Documentation
 
-## Prerequisites
+- [Documentation index](docs/index/README.md)
+- [Architecture](docs/guide/architecture.md)
+- [Local development](docs/guide/local-development.md)
+- [API reference](docs/reference/api.md)
+- [Configuration](docs/reference/configuration.md)
+- [Testing and quality](docs/development/testing.md)
+- [Deployment and operations](docs/operations/runbook.md)
+- [Contributing](CONTRIBUTING.md)
 
-- Python 3.12+
-- Node.js 20+
-- Yarn 1.x
-- Docker Desktop, if you want the full local backend stack
+## Quick Start
 
-## Backend Setup
+Backend prerequisites are Python 3.12+ and the dependencies in
+`src/requirements/dev.txt`.
 
 ```bash
 cd src
 python -m venv .venv
 source .venv/bin/activate
-pip install -r requirements-dev.txt
-cp .env.example .env
-python manage.py migrate
+pip install -r requirements/dev.txt
+cp config/env.example local/.env
+python bootstrap/manage.py migrate
+python bootstrap/manage.py create_dynamodb_tables
+python bootstrap/manage.py runserver
 ```
 
-If you are running against DynamoDB Local outside Docker, set `DYNAMODB_ENDPOINT_URL` in `src/.env` and run:
-
-```bash
-python manage.py create_dynamodb_tables
-```
-
-To start the backend directly:
-
-```bash
-python manage.py runserver
-```
-
-The API is served at `http://localhost:8000`.
-
-## Frontend Setup
+Frontend prerequisites are Node.js 20 and Yarn 1.22.22.
 
 ```bash
 cd pages
@@ -49,69 +43,50 @@ yarn install
 yarn dev
 ```
 
-The SPA runs at `http://localhost:5173`.
-
-For production builds, `VITE_API_BASE_URL` must be set. The frontend intentionally throws if a production build is missing that value.
-
-## Docker Development
-
-The included Compose stack starts Django, Postgres, and DynamoDB Local:
+The API listens on `http://localhost:8000`; the SPA listens on
+`http://localhost:5173`. To start Django, PostgreSQL, and DynamoDB Local together:
 
 ```bash
 docker compose up --build
 ```
 
-Useful follow-up commands:
+## Verification
 
 ```bash
-docker compose logs -f backend
-docker compose exec backend python manage.py createsuperuser
-docker compose down
-```
+python3 scripts/check_structure.py
 
-## Testing And Quality Checks
-
-Backend:
-
-```bash
 cd src
-python manage.py makemigrations --check --dry-run
-python manage.py test -v 2
 black --check .
-flake8 .
 ruff check .
-bandit -r authn core index -x '*/tests/*,*/migrations/*' -ll
-```
+flake8 --config config/flake8.ini .
+COVERAGE_FILE=local/.coverage coverage run bootstrap/manage.py test -v 2
+COVERAGE_FILE=local/.coverage coverage report --fail-under=70
 
-Frontend:
-
-```bash
-cd pages
+cd ../pages
+yarn prettier --check .
 yarn lint
+yarn typecheck
 yarn test:unit
 yarn test:e2e:ci
+yarn build
 ```
 
-## CI
+## Repository Constraints
 
-`ci.yml` appears in GitHub Actions as `CI`. It runs:
+First-party source, configuration, tests, and documentation must satisfy all
+three structural rules:
 
-- backend lint (Black, Flake8, Ruff) and frontend lint (Prettier, ESLint) in parallel
-- migration file guard on pushes and pull requests
-- Django migration checks and Django tests with coverage (`--fail-under=70`)
-- frontend unit tests and Playwright E2E tests
-- backend Docker build and frontend Vite build
-- dependency, static-analysis, and image security scans: Safety, Bandit, Yarn audit, Trivy
-- a `Required Checks` summary gate that fails if any required job — build, test, or security — does not succeed
+- Every text file is at most 200 lines.
+- Every directory contains at most 8 direct files.
+- A directory cannot contain both direct files and subdirectories.
 
-## Configuration Notes
+The third rule makes parent directories pure grouping nodes and leaf directories
+the only file containers. The repository root, `pages/`, and `pages/public/`
+retain their tool-required entry files.
 
-- Backend environment examples live in `src/.env.example`.
-- The frontend base URL logic lives in `pages/src/app/config/config.js`.
-- SPA rewrites for Vercel are defined in `pages/vercel.json`.
-- Backend health endpoints are `GET /health/`, readiness `GET /readyz/`, and liveness `GET /livez/`.
-- The backend OpenAPI document is exposed at `GET /openapi.json`.
-- Production deployment and rollback notes live in `docs/RUNBOOK.md`.
+Run `python3 scripts/check_structure.py` before submitting changes. The checker
+reports the exact files and directories that violate these limits and documents
+the narrow exclusions for local state, binary assets, and generated artifacts.
 
 ## License
 

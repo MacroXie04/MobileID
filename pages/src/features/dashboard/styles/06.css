@@ -1,0 +1,154 @@
+.permission-banner-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.permission-banner-title {
+    font-size: var(--md-sys-typescale-title-small-size);
+    font-weight: var(--md-sys-typescale-title-small-weight);
+    color: var(--md-sys-color-on-error-container);
+}
+
+.permission-banner-desc {
+    font-size: var(--md-sys-typescale-body-small-size);
+    color: var(--md-sys-color-on-error-container);
+    opacity: 0.8;
+}
+
+/* Disabled list item styling */
+.disabled-item {
+    opacity: 0.6;
+    pointer-events: none;
+}
+
+.disabled-item md-switch {
+    pointer-events: auto;
+}
+
+/* ============================================ Rounded List Container ============================================ */
+.dashboard-card md-list {
+    background: var(--md-sys-color-surface);
+    border-radius: var(--md-sys-shape-corner-large);
+    border: 1px solid var(--md-sys-color-outline-variant);
+    overflow: hidden;
+}
+
+.dashboard-card md-list md-list-item {
+    --md-list-item-container-color: transparent;
+    --md-list-item-supporting-text-color: var(--md-sys-color-on-surface-variant);
+}
+
+/* Fix text truncation on small screens */
+@media (max-width: 480px) {
+    .dashboard-card md-list-item [slot='end'] md-outlined-select {
+        min-width: 120px;
+        max-width: 130px;
+    }
+}
+
+.dashboard-card md-list md-divider {
+    --md-divider-color: var(--md-sys-color-outline-variant);
+}
+
+/* ============================================ Custom Switch Styling - Modern Pill Shape ============================================ */
+md-switch { /* Track shape - rounded pill */
+    --md-switch-track-shape: 16px;
+    --md-switch-track-height: 32px;
+    --md-switch-track-width: 52px; /* Handle (thumb) styling */
+    --md-switch-handle-shape: 50%;
+    --md-switch-handle-height: 24px;
+    --md-switch-handle-width: 24px;
+    --md-switch-pressed-handle-height: 26px;
+    --md-switch-pressed-handle-width: 26px; /* Unselected state colors */
+    --md-switch-track-color: var(--md-sys-color-surface-container-highest);
+    --md-switch-track-outline-color: var(--md-sys-color-outline);
+    --md-switch-handle-color: var(--md-sys-color-outline); /* Selected state colors */
+    --md-switch-selected-track-color: var(--md-sys-color-primary);
+    --md-switch-selected-handle-color: var(--md-sys-color-on-primary); /* Hover states */
+    --md-switch-hover-handle-color: var(--md-sys-color-on-surface-variant);
+    --md-switch-selected-hover-handle-color: var(--md-sys-color-primary-container); /* Focus states */
+    --md-switch-focus-handle-color: var(--md-sys-color-on-surface-variant);
+    --md-switch-selected-focus-handle-color: var(--md-sys-color-primary-container); /* Pressed states */
+    --md-switch-pressed-handle-color: var(--md-sys-color-on-surface-variant);
+    --md-switch-selected-pressed-handle-color: var(--md-sys-color-primary-container); /* Disabled state */
+    --md-switch-disabled-track-color: var(--md-sys-color-surface-container-highest);
+    --md-switch-disabled-track-opacity: 0.38;
+    --md-switch-disabled-handle-color: var(--md-sys-color-on-surface);
+    --md-switch-disabled-handle-opacity: 0.38;
+    --md-switch-disabled-selected-track-color: var(--md-sys-color-on-surface);
+    --md-switch-disabled-selected-handle-color: var(--md-sys-color-surface);
+}
+
+/* ============================================ DevicesCard - Device Management Card Styles ============================================ */
+.devices-content {
+    margin-top: var(--md-sys-spacing-4);
+}
+
+.devices-content .loading-container, .devices-content .error-container, .devices-content .empty-state {
+    text-align: center;
+    color: var(--md-sys-color-on-surface-variant);
+}
+
+.devices-content .error-icon, .devices-content .empty-icon {
+    font-size: 48px;
+    --md-icon-size: 48px;
+    color: var(--md-sys-color-error);
+}
+
+.devices-content .empty-icon {
+    color: var(--md-sys-color-on-surface-variant);
+}
+
+.devices-section {
+    margin-bottom: var(--md-sys-spacing-4);
+}
+
+.devices-section .section-header {
+    display: flex;
+    align-items: center;
+    gap: var(--md-sys-spacing-2);
+    margin-bottom: var(--md-sys-spacing-3);
+    color: var(--md-sys-color-on-surface-variant);
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.devices-section .section-header md-icon {
+    font-size: 20px;
+    --md-icon-size: 20px;
+}
+
+.devices-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--md-sys-spacing-3);
+}
+
+/* Single device-row rules (.device-card + variants, .device-icon-wrapper,
+   .device-info, .device-name, .current-badge, .device-details + .detail-item,
+   .revoke-button, and the device-row parts of the @media block) moved to
+   DeviceCard.vue's scoped <style>. */
+
+.device-actions {
+    flex-shrink: 0;
+}
+
+.revoke-all-button {
+    margin-left: auto;
+    --md-filled-tonal-button-container-color: var(--md-sys-color-error-container);
+    --md-filled-tonal-button-label-text-color: var(--md-sys-color-on-error-container);
+    --md-filled-tonal-button-icon-color: var(--md-sys-color-on-error-container);
+}
+
+.devices-content .info-banner {
+    padding: var(--md-sys-spacing-3) var(--md-sys-spacing-4);
+    background: var(--md-sys-color-surface-container);
+    border-radius: var(--md-sys-shape-corner-medium);
+    color: var(--md-sys-color-on-surface-variant);
+}
+
+.devices-content .info-banner md-icon {
+    color: var(--md-sys-color-primary);
+}

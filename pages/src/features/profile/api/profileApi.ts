@@ -1,4 +1,4 @@
-import { apiRequest } from '@shared/api/client';
+import { apiRequest } from '@shared/api/services/client';
 import type { UserProfile, UserProfileUpdatePayload } from '@profile/types/profile';
 
 export async function getUserProfile() {

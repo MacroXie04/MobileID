@@ -1,0 +1,58 @@
+name: CI / Container Security
+
+on:
+  workflow_call:
+
+jobs:
+  trivy:
+    name: Security / Container Image
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/build-push-action@v6
+        with:
+          context: ./src
+          file: ./src/deploy/backend/Dockerfile
+          push: false
+          load: true
+          tags: mobileid-backend:scan
+          cache-from: type=gha
+      - name: Trivy scan table
+        uses: aquasecurity/trivy-action@v0.35.0
+        with:
+          image-ref: mobileid-backend:scan
+          format: table
+          exit-code: "0"
+          ignore-unfixed: true
+          vuln-type: os,library
+          severity: CRITICAL,HIGH,MEDIUM
+          trivyignores: src/config/trivyignore
+      - name: Trivy JSON report
+        uses: aquasecurity/trivy-action@v0.35.0
+        with:
+          image-ref: mobileid-backend:scan
+          format: json
+          exit-code: "0"
+          output: trivy-report.json
+          ignore-unfixed: true
+          vuln-type: os,library
+          severity: CRITICAL,HIGH,MEDIUM
+          trivyignores: src/config/trivyignore
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: docker-security-report
+          path: trivy-report.json
+          retention-days: 30
+      - name: Fail on high or critical
+        uses: aquasecurity/trivy-action@v0.35.0
+        with:
+          image-ref: mobileid-backend:scan
+          format: table
+          exit-code: "1"
+          ignore-unfixed: true
+          vuln-type: os,library
+          severity: CRITICAL,HIGH
+          trivyignores: src/config/trivyignore

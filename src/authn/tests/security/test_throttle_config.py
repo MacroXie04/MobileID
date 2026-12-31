@@ -4,7 +4,7 @@ from unittest.mock import MagicMock
 from django.conf import settings
 from django.test import SimpleTestCase, override_settings
 
-from authn.throttling import (
+from authn.runtime.throttling import (
     AdminLoginThrottle,
     LoginRateThrottle,
     RefreshRateThrottle,

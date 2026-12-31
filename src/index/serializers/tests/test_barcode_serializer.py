@@ -1,7 +1,7 @@
 from django.contrib.auth.models import User
 from django.test import TestCase
 
-from index.repositories import BarcodeRepository, TransactionRepository
+from index.repositories.facades import BarcodeRepository, TransactionRepository
 from index.tests.dynamodb_cleanup import DynamoDBCleanupMixin as DynamoDBTestMixin
 
 
@@ -22,7 +22,7 @@ class BarcodeSerializerTest(DynamoDBTestMixin, TestCase):
 
     def test_serializer_fields(self):
         """Test serializer includes all required fields"""
-        from index.serializers import BarcodeSerializer
+        from index.serializers.handlers import BarcodeSerializer
 
         serializer = BarcodeSerializer(self.barcode)
         data = serializer.data
@@ -45,7 +45,7 @@ class BarcodeSerializerTest(DynamoDBTestMixin, TestCase):
 
     def test_usage_count_with_usage_record(self):
         """Test usage_count field with existing usage data"""
-        from index.serializers import BarcodeSerializer
+        from index.serializers.handlers import BarcodeSerializer
 
         BarcodeRepository.update(
             user_id=self.barcode["user_id"],
@@ -62,14 +62,14 @@ class BarcodeSerializerTest(DynamoDBTestMixin, TestCase):
 
     def test_usage_count_without_usage_record(self):
         """Test usage_count field with default (0) usage"""
-        from index.serializers import BarcodeSerializer
+        from index.serializers.handlers import BarcodeSerializer
 
         serializer = BarcodeSerializer(self.barcode)
         self.assertEqual(serializer.data["usage_count"], 0)
 
     def test_display_name_dynamic(self):
         """Test display name for dynamic barcode"""
-        from index.serializers import BarcodeSerializer
+        from index.serializers.handlers import BarcodeSerializer
 
         dynamic_barcode = BarcodeRepository.create(
             user_id=self.user.id,
@@ -84,7 +84,7 @@ class BarcodeSerializerTest(DynamoDBTestMixin, TestCase):
 
     def test_has_profile_addon_true(self):
         """Test has_profile_addon when profile exists"""
-        from index.serializers import BarcodeSerializer
+        from index.serializers.handlers import BarcodeSerializer
 
         barcode_with_profile = BarcodeRepository.create(
             user_id=self.user.id,
@@ -100,7 +100,7 @@ class BarcodeSerializerTest(DynamoDBTestMixin, TestCase):
 
     def test_has_profile_addon_false(self):
         """Test has_profile_addon when profile doesn't exist"""
-        from index.serializers import BarcodeSerializer
+        from index.serializers.handlers import BarcodeSerializer
 
         serializer = BarcodeSerializer(self.barcode)
         self.assertFalse(serializer.data["has_profile_addon"])
@@ -111,7 +111,7 @@ class BarcodeSerializerTest(DynamoDBTestMixin, TestCase):
 
         from django.utils import timezone
 
-        from index.serializers import BarcodeSerializer
+        from index.serializers.handlers import BarcodeSerializer
 
         now = timezone.now()
         for i in range(5):

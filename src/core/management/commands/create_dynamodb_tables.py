@@ -3,7 +3,7 @@
 from django.conf import settings
 from django.core.management.base import BaseCommand
 
-from core.dynamodb.tables import create_all_tables
+from core.dynamodb.runtime.tables import create_all_tables
 
 
 class Command(BaseCommand):

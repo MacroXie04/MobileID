@@ -1,7 +1,7 @@
 from django.contrib import admin
 from django.utils.html import format_html
 
-from ..models import BarcodeUsage, BarcodeUserProfile
+from ..models.records import BarcodeUsage, BarcodeUserProfile
 
 
 class BarcodeUsageInline(admin.TabularInline):

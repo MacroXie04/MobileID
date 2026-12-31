@@ -1,6 +1,6 @@
 import '@dashboard/styles/BarcodeDashboard.css';
 
-import { useDevicesLogic } from '@dashboard/composables/useDevicesLogic';
+import { useDevicesLogic } from '@dashboard/composables/facades/useDevicesLogic';
 
 /**
  * Setup function for DevicesCard component.

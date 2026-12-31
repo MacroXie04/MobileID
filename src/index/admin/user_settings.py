@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from ..models import UserBarcodeSettings, UserBarcodePullSettings
+from ..models.records import UserBarcodeSettings, UserBarcodePullSettings
 
 
 @admin.register(UserBarcodeSettings)

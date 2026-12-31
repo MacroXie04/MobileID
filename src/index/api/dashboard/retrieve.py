@@ -1,7 +1,7 @@
 from rest_framework.response import Response
 
-from index.repositories import BarcodeRepository, SettingsRepository
-from index.serializers import (
+from index.repositories.facades import BarcodeRepository, SettingsRepository
+from index.serializers.handlers import (
     BarcodeSerializer,
     UserBarcodeSettingsSerializer,
     UserBarcodePullSettingsSerializer,

@@ -1,0 +1,155 @@
+/* Page-specific styles for BarcodeDashboard.vue - minimal overrides only */ /* Prevent horizontal scroll on the dashboard page */
+.md-layout-container {
+    overflow-x: hidden;
+}
+
+.md-content {
+    overflow-x: hidden;
+}
+
+/* Dashboard navigation chrome (.dashboard-tab-bar / .dashboard-nav-rail) now lives
+   in MobileIDDashboardView.vue's scoped <style>. */
+
+/* ============================================ Unified Dashboard Card Styles ============================================ */ /* Base card styling */
+.md-card {
+    background: var(--md-sys-color-surface-container-low);
+    border: 1px solid var(--md-sys-color-outline-variant);
+    border-radius: var(--md-sys-shape-corner-large);
+    box-shadow: var(--md-elevation-1);
+}
+
+/* Dashboard card - unified style for all settings cards */
+.dashboard-card {
+    background: var(--md-sys-color-surface-container);
+    border-radius: var(--md-sys-shape-corner-large);
+    padding: var(--md-sys-spacing-5);
+    border: 1px solid var(--md-sys-color-outline-variant);
+    overflow: visible;
+}
+
+/* Unified card header */
+.dashboard-card .card-header {
+    display: flex;
+    align-items: center;
+    gap: var(--md-sys-spacing-3);
+    margin-bottom: var(--md-sys-spacing-4);
+}
+
+.dashboard-card .card-header .header-icon-wrapper {
+    width: 40px;
+    height: 40px;
+    background: var(--md-sys-color-primary-container);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.dashboard-card .card-header .header-icon-wrapper md-icon {
+    color: var(--md-sys-color-on-primary-container);
+}
+
+.dashboard-card .card-header h2 {
+    margin: 0;
+}
+
+.dashboard-card .card-header .header-text {
+    flex: 1;
+}
+
+.dashboard-card .card-header .header-subtitle {
+    margin: 4px 0 0;
+    color: var(--md-sys-color-on-surface-variant);
+}
+
+.status-chip {
+    --md-assist-chip-container-color: var(--md-sys-color-surface-container-low);
+    --md-assist-chip-label-text-color: var(--md-sys-color-on-surface);
+}
+
+/* Subsection header (for nested sections like Transfer Barcode) */
+.subsection-header {
+    display: flex;
+    align-items: center;
+    gap: var(--md-sys-spacing-3);
+}
+
+.subsection-header md-icon {
+    color: var(--md-sys-color-primary);
+}
+
+/* Message Toast positioning */
+.message-toast {
+    position: fixed;
+    top: 88px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 1000;
+    max-width: 600px;
+    pointer-events: none; /* allow clicks to pass through to tabs/content */
+}
+
+.message-toast md-icon-button {
+    pointer-events: auto; /* keep close button clickable */
+}
+
+/* Info banner styling */
+.md-banner-info {
+    background-color: var(--md-sys-color-secondary-container);
+    color: var(--md-sys-color-on-secondary-container);
+}
+
+.info-banner {
+    background: var(--md-sys-color-surface-container);
+    border-radius: var(--md-sys-shape-corner-large);
+    padding: var(--md-sys-spacing-4);
+    display: flex;
+    gap: var(--md-sys-spacing-3);
+    align-items: flex-start;
+    border: 1px solid var(--md-sys-color-outline-variant);
+}
+
+.info-banner md-icon {
+    color: var(--md-sys-color-tertiary);
+    margin-top: 2px;
+}
+
+.info-content {
+    flex: 1;
+}
+
+.empty-settings {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: var(--md-sys-spacing-8);
+    text-align: center;
+    gap: var(--md-sys-spacing-3);
+    background: var(--md-sys-color-surface-container);
+    border-radius: var(--md-sys-shape-corner-large);
+    border: 1px solid var(--md-sys-color-outline-variant);
+}
+
+.empty-settings md-icon {
+    font-size: 64px;
+    color: var(--md-sys-color-primary);
+    opacity: 0.5;
+}
+
+.empty-settings p {
+    color: var(--md-sys-color-on-surface-variant);
+    max-width: 300px;
+}
+
+/* Header card icon colors */
+.card-header md-icon {
+    color: var(--md-sys-color-primary);
+}
+
+/* Action Cards */
+.action-card {
+    cursor: pointer;
+    transition: all 0.2s ease;
+}

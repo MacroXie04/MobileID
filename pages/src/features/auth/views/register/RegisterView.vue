@@ -43,87 +43,17 @@
             </transition>
           </div>
 
-          <!-- Form Fields -->
-          <div class="form-fields">
-            <md-outlined-text-field
-              v-model="formData.username"
-              :error="!!errors.username"
-              :error-text="errors.username"
-              label="Username"
-              @blur="validateField('username')"
-              @input="clearError('username')"
-              @keyup.enter="!loading && handleSubmit()"
-            >
-              <md-icon slot="leading-icon">person</md-icon>
-            </md-outlined-text-field>
-
-            <md-outlined-text-field
-              v-model="formData.name"
-              :error="!!errors.name"
-              :error-text="errors.name"
-              label="Full Name"
-              @blur="validateField('name')"
-              @input="clearError('name')"
-              @keyup.enter="!loading && handleSubmit()"
-            >
-              <md-icon slot="leading-icon">badge</md-icon>
-            </md-outlined-text-field>
-
-            <md-outlined-text-field
-              v-model="formData.password1"
-              :error="!!errors.password1"
-              :error-text="errors.password1"
-              :type="showPassword1 ? 'text' : 'password'"
-              label="Password"
-              @blur="validateField('password1')"
-              @input="clearError('password1')"
-              @keyup.enter="!loading && handleSubmit()"
-            >
-              <md-icon slot="leading-icon">lock</md-icon>
-              <md-icon-button
-                slot="trailing-icon"
-                type="button"
-                @click="showPassword1 = !showPassword1"
-              >
-                <md-icon>{{ showPassword1 ? 'visibility_off' : 'visibility' }}</md-icon>
-              </md-icon-button>
-            </md-outlined-text-field>
-
-            <md-outlined-text-field
-              v-model="formData.password2"
-              :error="!!errors.password2"
-              :error-text="errors.password2"
-              :type="showPassword2 ? 'text' : 'password'"
-              label="Confirm Password"
-              @blur="validateField('password2')"
-              @input="clearError('password2')"
-              @keyup.enter="!loading && handleSubmit()"
-            >
-              <md-icon slot="leading-icon">lock</md-icon>
-              <md-icon-button
-                slot="trailing-icon"
-                type="button"
-                @click="showPassword2 = !showPassword2"
-              >
-                <md-icon>{{ showPassword2 ? 'visibility_off' : 'visibility' }}</md-icon>
-              </md-icon-button>
-            </md-outlined-text-field>
-          </div>
-
-          <!-- Error Message -->
-          <transition name="slide-up">
-            <div v-if="errors.general" class="md-banner md-banner-error">
-              <md-icon>error_outline</md-icon>
-              <span class="md-typescale-body-medium">{{ errors.general }}</span>
-            </div>
-          </transition>
-
-          <!-- Submit Button -->
-          <md-filled-button :disabled="loading" class="submit-button" type="submit">
-            <md-circular-progress v-if="loading" indeterminate></md-circular-progress>
-            <md-icon v-if="!loading" slot="icon">how_to_reg</md-icon>
-            {{ loading ? 'Creating Account...' : 'Create Account' }}
-          </md-filled-button>
+          <RegisterAccountForm
+            v-model:show-password1="showPassword1"
+            v-model:show-password2="showPassword2"
+            :form-data="formData"
+            :errors="errors"
+            :loading="loading"
+            @validate="validateField"
+            @clear="clearError"
+            @update:field="updateFormField"
+            @submit="handleSubmit"
+          />
         </form>
 
         <!-- Login Link -->
@@ -231,6 +161,7 @@
 </template>
 
 <script setup lang="ts">
+import RegisterAccountForm from './RegisterAccountForm.vue';
 import { useRegisterViewSetup } from './RegisterView.setup';
 
 const {
@@ -252,6 +183,7 @@ const {
   handleFileSelect,
   clearError,
   validateField,
+  updateFormField,
   handleSubmit,
   zoomIn,
   zoomOut,

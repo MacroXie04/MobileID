@@ -1,4 +1,4 @@
-import { nextTick, onMounted, onUnmounted, ref, watch } from 'vue';
+import { nextTick, onUnmounted, ref } from 'vue';
 
 import '@material/web/icon/icon.js';
 
@@ -7,8 +7,10 @@ import '@mobile-id/styles/mobile-id.css';
 
 // Composable
 import { usePdf417 } from '@barcode';
-import { useScannerDetection } from '@shared/composables/device/useScannerDetection';
-import { logger } from '@shared/utils/logger';
+import { useScannerDetection } from '@shared/composables/device/services/useScannerDetection';
+import { logger } from '@shared/utils/services/logger';
+import { useBarcodeProgress } from './useBarcodeProgress';
+import { useBarcodeDetectionLifecycle } from './useBarcodeDetectionLifecycle';
 
 export const propsDefinition = {
   scannerDetectionEnabled: {
@@ -49,12 +51,10 @@ export function useMobileIdBarcodeDisplaySetup(args: BarcodeDisplaySetupArgs = {
   const videoElement = ref<HTMLVideoElement | null>(null);
   const detectionCanvas = ref<HTMLCanvasElement | null>(null);
 
-  // State
-  const showBarcode = ref(false);
-  const progressPercent = ref(100);
+  const { showBarcode, progressPercent, clearProgressBar, resetDisplayState, startProgressBar } =
+    useBarcodeProgress();
   const autoDisplayed = ref(false);
   const renderError = ref('');
-  let progressInterval: ReturnType<typeof setInterval> | null = null;
   let autoDisplayTimeout: ReturnType<typeof setTimeout> | null = null;
 
   // Methods (defined ahead for composable)
@@ -101,36 +101,6 @@ export function useMobileIdBarcodeDisplaySetup(args: BarcodeDisplaySetupArgs = {
   });
   const { drawPdf417 } = usePdf417();
 
-  function clearProgressBar() {
-    if (progressInterval) {
-      clearInterval(progressInterval);
-      progressInterval = null;
-    }
-  }
-
-  function resetDisplayState() {
-    clearProgressBar();
-    progressPercent.value = 100;
-    showBarcode.value = false;
-  }
-
-  function startProgressBar(duration = 10000, onComplete: () => void = () => {}) {
-    progressPercent.value = 100;
-    clearProgressBar();
-    const interval = 100; // Update every 100ms
-    const decrement = 100 / (duration / interval);
-
-    progressInterval = setInterval(() => {
-      progressPercent.value -= decrement;
-      if (progressPercent.value <= 0) {
-        progressPercent.value = 0;
-        clearProgressBar();
-        showBarcode.value = false;
-        onComplete();
-      }
-    }, interval);
-  }
-
   async function renderBarcodeSequence(
     data: string,
     options: { displayDuration?: number; moduleWidth?: number; moduleHeight?: number } = {}
@@ -166,50 +136,12 @@ export function useMobileIdBarcodeDisplaySetup(args: BarcodeDisplaySetupArgs = {
     });
   }
 
-  // Auto-start detection when enabled
-  async function initDetection() {
-    if (componentProps.scannerDetectionEnabled) {
-      // Request permission and start detection automatically
-      // ensureCameraPermission from useScannerDetection returns boolean
-      const granted = await ensureCameraPermission();
-      if (granted) {
-        await startDetection();
-      }
-    }
-  }
-
-  // Watch for prop changes
-  watch(
-    () => componentProps.scannerDetectionEnabled,
-    async (enabled) => {
-      if (enabled) {
-        await initDetection();
-      } else if (isDetectionActive.value) {
-        stopDetection();
-      }
-    }
-  );
-
-  watch(
-    () => componentProps.preferFrontCamera,
-    async () => {
-      if (isDetectionActive.value) {
-        // Restart detection with new camera preference
-        stopDetection();
-        await startDetection();
-      }
-    }
-  );
-
-  // Lifecycle
-  onMounted(async () => {
-    // Auto-start detection if enabled
-    if (componentProps.scannerDetectionEnabled) {
-      // Small delay to ensure DOM is ready
-      setTimeout(() => {
-        initDetection();
-      }, 500);
-    }
+  useBarcodeDetectionLifecycle({
+    props: componentProps,
+    isDetectionActive,
+    ensureCameraPermission,
+    startDetection,
+    stopDetection,
   });
 
   onUnmounted(() => {

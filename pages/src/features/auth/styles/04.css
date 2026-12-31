@@ -1,0 +1,136 @@
+.cropper-tips md-icon {
+    --md-icon-size: 18px;
+    color: var(--md-sys-color-primary);
+}
+
+.tips-mobile {
+    display: none;
+}
+
+.tips-desktop {
+    display: inline;
+}
+
+@media (max-width: 599px) {
+    .cropper-dialog {
+        --md-dialog-container-max-width: 95vw;
+        --md-dialog-container-max-height: 90vh;
+    }
+
+    .cropper-main {
+        flex-direction: column;
+        min-height: auto;
+        gap: var(--md-sys-spacing-3);
+    }
+
+    .cropper-container {
+        min-width: unset;
+        height: 280px;
+        order: 1;
+    }
+
+    .cropper-sidebar {
+        width: 100%;
+        order: 2;
+        padding: var(--md-sys-spacing-3);
+        gap: var(--md-sys-spacing-4);
+    }
+
+    .cropper-preview {
+        width: 96px;
+        height: 96px;
+    }
+
+    .control-group {
+        margin-bottom: var(--md-sys-spacing-4);
+    }
+
+    .zoom-controls {
+        gap: var(--md-sys-spacing-1);
+    }
+
+    .zoom-slider {
+        height: 6px;
+    }
+
+    .tips-mobile {
+        display: inline;
+    }
+
+    .tips-desktop {
+        display: none;
+    }
+}
+
+@media (min-width: 600px) and (max-width: 904px) {
+    .cropper-dialog {
+        --md-dialog-container-max-width: 85vw;
+        --md-dialog-container-max-height: 80vh;
+    }
+
+    .cropper-container {
+        min-width: 350px;
+        height: 350px;
+    }
+
+    .cropper-sidebar {
+        width: 220px;
+    }
+}
+
+@media (min-width: 905px) {
+    .cropper-main {
+        min-height: 450px;
+    }
+
+    .cropper-container {
+        height: 450px;
+    }
+}
+
+:deep(.cropper-container) {
+    font-family: inherit;
+}
+
+:deep(.cropper-view-box) {
+    border: 2px solid var(--md-sys-color-primary);
+    border-radius: 50%;
+}
+
+:deep(.cropper-face) {
+    background-color: var(--md-sys-color-surface-container);
+    opacity: 0.1;
+}
+
+:deep(.cropper-line) {
+    background-color: var(--md-sys-color-primary);
+    opacity: 0.8;
+}
+
+:deep(.cropper-point) {
+    background-color: var(--md-sys-color-primary);
+    opacity: 0.9;
+    width: 8px;
+    height: 8px;
+}
+
+.message-toast {
+    position: fixed;
+    top: 88px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 1000;
+    max-width: 600px;
+}
+
+.md-card {
+    background-color: var(--md-sys-color-surface-container-low);
+    border: 1px solid var(--md-sys-color-outline-variant);
+    border-radius: var(--md-sys-shape-corner-large);
+    box-shadow: var(--md-elevation-2);
+    padding: var(--md-sys-spacing-8);
+}
+
+.section-title {
+    color: var(--md-sys-color-on-surface);
+}

@@ -7,13 +7,13 @@ const mockDrawPdf417 = vi.fn();
 const mockStartDetection = vi.fn(async () => {});
 const mockStopDetection = vi.fn();
 
-vi.mock('@barcode/composables/usePdf417', () => ({
+vi.mock('@barcode/composables/services/usePdf417', () => ({
   usePdf417: () => ({
     drawPdf417: mockDrawPdf417,
   }),
 }));
 
-vi.mock('@shared/composables/device/useScannerDetection', () => ({
+vi.mock('@shared/composables/device/services/useScannerDetection', () => ({
   useScannerDetection: () => ({
     isDetectionActive: ref(false),
     isModelLoading: ref(false),

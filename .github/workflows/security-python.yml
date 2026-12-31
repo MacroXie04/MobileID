@@ -1,0 +1,80 @@
+name: CI / Python Security
+
+on:
+  workflow_call:
+
+jobs:
+  scan:
+    name: Security / Python
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install safety bandit
+      - working-directory: ./src
+        run: bandit -r authn core index -x '*/tests/*,*/migrations/*' -ll
+      - name: Run Safety
+        working-directory: ./src
+        run: |
+          set +e
+          safety scan --target requirements/base.txt --output json > safety-report.json 2> safety-stderr.txt
+          status=$?
+          if [ "$status" -ne 0 ] && [ ! -s safety-report.json ]; then
+            safety check -r requirements/base.txt --output json > safety-report.json 2>> safety-stderr.txt
+            status=$?
+          fi
+          printf '%s\n' "$status" > safety-exit-code.txt
+          if [ -s safety-stderr.txt ]; then cat safety-stderr.txt >&2; fi
+      - name: Enforce Safety baseline
+        working-directory: ./src
+        run: |
+          python - <<'PY'
+          import json, pathlib, sys
+          def fail(message):
+              print(f"::error::{message}")
+              sys.exit(1)
+          report = pathlib.Path("safety-report.json")
+          if not report.exists(): fail("Safety report missing")
+          content = report.read_text().strip()
+          if not content: fail("Safety report is empty")
+          try:
+              status = int(pathlib.Path("safety-exit-code.txt").read_text().strip())
+          except (OSError, ValueError):
+              fail("Safety scanner exit code missing or invalid")
+          decoder = json.JSONDecoder()
+          data = None
+          for start, char in enumerate(content):
+              if char not in "{[": continue
+              try:
+                  data, _ = decoder.raw_decode(content, start)
+                  break
+              except json.JSONDecodeError:
+                  continue
+          if data is None: fail("Could not parse Safety JSON output")
+          def vulnerabilities(value):
+              if isinstance(value, list): return value
+              if not isinstance(value, dict): return []
+              result = []
+              for key in ("vulnerabilities", "issues"):
+                  if isinstance(value.get(key), list): result.extend(value[key])
+              if isinstance(value.get("results"), dict):
+                  result.extend(vulnerabilities(value["results"]))
+              return result
+          found = vulnerabilities(data)
+          if status != 0 and not found:
+              fail("Safety scanner failed without a vulnerability list")
+          if found: fail(f"Safety found {len(found)} vulnerabilities")
+          print("Safety: no vulnerabilities found")
+          PY
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: python-security-report
+          path: |
+            src/safety-report.json
+            src/safety-stderr.txt
+            src/safety-exit-code.txt
+          retention-days: 30

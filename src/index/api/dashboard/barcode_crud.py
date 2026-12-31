@@ -1,9 +1,9 @@
 from rest_framework import status
 from rest_framework.response import Response
 
-from index.repositories import BarcodeRepository, SettingsRepository
-from index.serializers import BarcodeSerializer, BarcodeCreateSerializer
-from index.services.transactions import TransactionService
+from index.repositories.facades import BarcodeRepository, SettingsRepository
+from index.serializers.handlers import BarcodeSerializer, BarcodeCreateSerializer
+from index.services.transactions.engine import TransactionService
 
 
 class DashboardBarcodeCRUDMixin:

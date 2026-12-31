@@ -1,5 +1,5 @@
 import { computed, ref, toRefs } from 'vue';
-import { getInitials } from '@shared/utils/profileUtils';
+import { getInitials } from '@shared/utils/services/profileUtils';
 import type { UserProfile } from '@profile';
 
 export function useMobileIdProfileLogic(

@@ -21,7 +21,7 @@ vi.mock('vue-router', () => ({
 
 // Import after mocks are registered.
 import { useLoginLogic } from '@auth/composables/login/useLoginLogic';
-import { ApiError } from '@shared/api/client';
+import { ApiError } from '@shared/api/services/client';
 
 function fillCreds(login) {
   login.formData.username = 'alice';

@@ -1,0 +1,158 @@
+/* Responsive adjustments */
+@media (max-width: 904px) {
+    .md-grid-cols-3 {
+        grid-template-columns: 1fr;
+    }
+
+    /* .filter-bar / .filter-controls (max-width:904px) relocated to BarcodeFilterBar.vue;
+       .barcode-item (dead) and .barcode-type-icon relocated to BarcodeListItem.vue. */
+    .search-field {
+        width: 100%;
+    }
+
+    .form-actions {
+        flex-direction: column;
+    }
+
+    .form-actions > * {
+        width: 100%;
+    }
+
+    /* Settings responsive */
+    .stats-grid {
+        grid-template-columns: 1fr;
+        gap: var(--md-sys-spacing-3);
+    }
+
+    .active-barcode-info {
+        flex-direction: column;
+        text-align: center;
+    }
+
+    .active-barcode-header {
+        justify-content: center;
+    }
+}
+
+@media (max-width: 599px) {
+    .setting-item {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: var(--md-sys-spacing-3);
+    }
+}
+
+.tx-dot {
+    color: var(--md-sys-color-on-surface-variant);
+}
+
+.tx-time {
+    color: var(--md-sys-color-on-surface-variant);
+}
+
+/* Daily-limit rules (.limit-input, .barcode-limit-controls, .limit-header, .limit-icon,
+   .limit-controls .limit-input, .limit-presets md-assist-chip, .limit-support) relocated
+   to BarcodeDailyLimitControl.vue's scoped <style>. */
+
+/* ============================================ Camera Settings Card Styles ============================================ */
+/* Camera-preview rules (.camera-preview-section, .camera-wrapper, .camera-video,
+   .detection-canvas, .status-*, .detected-*, .camera-controls, .model-loading,
+   .info-hint) live in CameraSettingsCard.vue's scoped <style>; the settings-list
+   rules (.camera-select-inline, .no-camera-text) live in
+   ScannerDetectionSettingsList.vue's scoped <style>. */
+.section-header {
+    display: flex;
+    align-items: center;
+    gap: var(--md-sys-spacing-2);
+    margin-bottom: var(--md-sys-spacing-3);
+    font-size: var(--md-sys-typescale-label-large-size);
+    font-weight: var(--md-sys-typescale-label-large-weight);
+    color: var(--md-sys-color-on-surface);
+}
+
+.section-header md-icon {
+    font-size: 18px;
+    --md-icon-size: 18px;
+    color: var(--md-sys-color-primary);
+}
+
+/* Permission States */
+.permission-request, .permission-loading, .permission-denied {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: var(--md-sys-spacing-5);
+    text-align: center;
+}
+
+.permission-icon {
+    width: 48px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: var(--md-sys-color-primary-container);
+    margin-bottom: var(--md-sys-spacing-3);
+}
+
+.permission-icon md-icon {
+    font-size: 24px;
+    --md-icon-size: 24px;
+    color: var(--md-sys-color-on-primary-container);
+}
+
+.permission-icon.denied {
+    background: var(--md-sys-color-error-container);
+}
+
+.permission-icon.denied md-icon {
+    color: var(--md-sys-color-on-error-container);
+}
+
+.permission-title {
+    margin: 0 0 4px;
+    font-size: var(--md-sys-typescale-title-medium-size);
+    font-weight: var(--md-sys-typescale-title-medium-weight);
+    color: var(--md-sys-color-on-surface);
+}
+
+.permission-desc {
+    margin: 0 0 var(--md-sys-spacing-4);
+    font-size: var(--md-sys-typescale-body-small-size);
+    color: var(--md-sys-color-on-surface-variant);
+}
+
+.permission-loading {
+    gap: var(--md-sys-spacing-3);
+    color: var(--md-sys-color-on-surface-variant);
+    font-size: var(--md-sys-typescale-body-small-size);
+}
+
+/* ============================================ Camera Permission Banner ============================================ */
+.permission-banner {
+    display: flex;
+    align-items: center;
+    gap: var(--md-sys-spacing-3);
+    padding: var(--md-sys-spacing-3) var(--md-sys-spacing-4);
+    background: var(--md-sys-color-error-container);
+    border-radius: var(--md-sys-shape-corner-large);
+    margin-bottom: var(--md-sys-spacing-4);
+}
+
+.permission-banner-icon {
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--md-sys-color-error);
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.permission-banner-icon md-icon {
+    color: var(--md-sys-color-on-error);
+    font-size: 20px;
+    --md-icon-size: 20px;
+}

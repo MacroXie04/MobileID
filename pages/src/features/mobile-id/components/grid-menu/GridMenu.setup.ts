@@ -1,8 +1,8 @@
 import { toRefs } from 'vue';
 import { useRouter } from 'vue-router';
 import { logout } from '@auth';
-import { clearAuthCookies, clearAuthStorage } from '@shared/utils/cookie';
-import { logger } from '@shared/utils/logger';
+import { clearAuthCookies, clearAuthStorage } from '@shared/utils/services/cookie';
+import { logger } from '@shared/utils/services/logger';
 
 // CSS
 import '@mobile-id/styles/mobile-id.css';

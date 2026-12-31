@@ -1,4 +1,4 @@
-from authn.api.webauthn import UserRegisterForm
+from authn.api.webauthn.support import UserRegisterForm
 from django.contrib.auth.models import User
 from django.test import TestCase
 

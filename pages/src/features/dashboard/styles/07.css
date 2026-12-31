@@ -1,0 +1,51 @@
+.refresh-button {
+    margin-left: auto;
+}
+
+/* DevicesCard Responsive adjustments
+   (.device-card and .device-icon-wrapper responsive rules moved to
+   DeviceCard.vue's scoped <style>.) */
+@media (max-width: 600px) {
+    .device-actions {
+        margin-top: var(--md-sys-spacing-3);
+        width: 100%;
+    }
+
+    .device-actions md-filled-tonal-button {
+        width: 100%;
+    }
+
+    .devices-section .section-header {
+        flex-wrap: wrap;
+    }
+
+    .revoke-all-button {
+        width: 100%;
+        margin-top: var(--md-sys-spacing-2);
+        margin-left: 0;
+    }
+}
+
+/* Dashboard Footer */
+.dashboard-footer {
+    margin-top: var(--md-sys-spacing-8);
+    padding-top: var(--md-sys-spacing-4);
+    border-top: 1px solid var(--md-sys-color-outline-variant);
+    text-align: center;
+}
+
+.dashboard-footer p {
+    margin: 0;
+    color: var(--md-sys-color-on-surface-variant);
+}
+
+.dashboard-footer .privacy-link-text {
+    color: var(--md-sys-color-on-surface-variant);
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+.dashboard-footer .privacy-link-text:hover {
+    color: var(--md-sys-color-primary);
+    text-decoration: underline;
+}

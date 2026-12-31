@@ -8,8 +8,8 @@ from rest_framework import status
 from rest_framework.test import APIClient, APITestCase
 from rest_framework_simplejwt.tokens import RefreshToken
 
-from authn.repositories import SecurityRepository
-from authn.session_revocation import CURRENT_SESSION_IAT_LEEWAY_SECONDS
+from authn.repositories.facades import SecurityRepository
+from authn.runtime.session_revocation import CURRENT_SESSION_IAT_LEEWAY_SECONDS
 
 
 @override_settings(THROTTLES_ENABLED=False)

@@ -1,0 +1,49 @@
+name: CI / Node Security
+
+on:
+  workflow_call:
+
+jobs:
+  audit:
+    name: Security / Node.js
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "20"
+          cache: yarn
+          cache-dependency-path: pages/yarn.lock
+      - working-directory: ./pages
+        run: yarn install --frozen-lockfile --network-timeout 120000
+      - working-directory: ./pages
+        run: |
+          yarn audit --json > yarn-audit-report.json 2>&1 || true
+          yarn audit --summary || true
+      - name: Enforce audit baseline
+        working-directory: ./pages
+        run: |
+          node - <<'NODE'
+          const fs = require('fs');
+          if (!fs.existsSync('yarn-audit-report.json')) throw new Error('Audit report missing');
+          const content = fs.readFileSync('yarn-audit-report.json', 'utf8').trim();
+          if (!content) throw new Error('Audit report is empty');
+          let summary;
+          for (const line of content.split('\n')) {
+            try {
+              const obj = JSON.parse(line);
+              if (obj.type === 'auditSummary') summary = obj.data;
+            } catch {}
+          }
+          if (!summary?.vulnerabilities) throw new Error('Audit summary missing');
+          const { high = 0, critical = 0 } = summary.vulnerabilities;
+          if (high || critical) throw new Error(`High=${high} critical=${critical}`);
+          console.log('Yarn audit: no high/critical vulnerabilities');
+          NODE
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: nodejs-security-report
+          path: pages/yarn-audit-report.json
+          retention-days: 30

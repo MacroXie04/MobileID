@@ -1,7 +1,7 @@
 from django.contrib.auth.models import User
 from django.urls import reverse
-from index.repositories import BarcodeRepository, SettingsRepository
-from index.repositories.barcode_repo import DASHBOARD_SHARED_BARCODE_LIMIT
+from index.repositories.facades import BarcodeRepository, SettingsRepository
+from index.repositories.facades.barcode_repo import DASHBOARD_SHARED_BARCODE_LIMIT
 from rest_framework import status
 
 from index.api.tests.test_api_dashboard_base import BarcodeDashboardTestBase

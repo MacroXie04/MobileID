@@ -5,7 +5,7 @@ from django.contrib.auth.models import User
 from django.test import TestCase
 from django.utils import timezone
 
-from core.models import AdminAuditLog, AdminOneTimePass
+from core.models.records import AdminAuditLog, AdminOneTimePass
 
 
 class AdminAuditLogModelTests(TestCase):

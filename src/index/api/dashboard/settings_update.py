@@ -1,8 +1,8 @@
 from rest_framework import status
 from rest_framework.response import Response
 
-from index.repositories import SettingsRepository
-from index.serializers import (
+from index.repositories.facades import SettingsRepository
+from index.serializers.handlers import (
     UserBarcodeSettingsSerializer,
     UserBarcodePullSettingsSerializer,
 )

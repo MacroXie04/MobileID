@@ -1,6 +1,6 @@
 from django.contrib.auth.models import User
 from django.test import TestCase
-from index.models import (
+from index.models.records import (
     Barcode,
     BarcodeUsage,
     UserBarcodeSettings,
