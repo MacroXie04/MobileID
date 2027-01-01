@@ -132,13 +132,13 @@ describe('router beforeEach guard', () => {
     });
   });
 
-  it('does not persist userInfo when fetch returns falsy after refresh', async () => {
-    mockUserInfo.mockResolvedValueOnce(null).mockResolvedValueOnce(null);
-    mockRefreshToken.mockResolvedValue(true);
+  it('does not persist userInfo or repeat refresh when fetch returns null', async () => {
+    mockUserInfo.mockResolvedValue(null);
     const next = vi.fn();
 
     await guard(makeTo(), {}, next);
 
+    expect(mockRefreshToken).not.toHaveBeenCalled();
     expect(mockSetUserInfo).not.toHaveBeenCalled();
     expect(next).toHaveBeenCalledWith({
       path: '/login',

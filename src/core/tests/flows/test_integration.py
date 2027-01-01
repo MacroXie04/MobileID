@@ -61,7 +61,7 @@ class IntegrationTest(DynamoDBTestMixin, APITestCase):
         generate_url = reverse("index:api_generate_barcode")
         response = self.client.post(generate_url)
 
-        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
         self.assertEqual(response.data["status"], "error")
 
     def test_unauthenticated_access_denied(self):

@@ -2,8 +2,8 @@
 set -e
 
 PERSISTENCE_MODE="${PERSISTENCE_MODE:-hybrid}"
-RUN_DATABASE_MIGRATIONS="${RUN_DATABASE_MIGRATIONS:-}"
-RUN_INITADMIN="${RUN_INITADMIN:-}"
+RUN_DATABASE_MIGRATIONS="${RUN_DATABASE_MIGRATIONS:-false}"
+RUN_INITADMIN="${RUN_INITADMIN:-false}"
 CREATE_DYNAMODB_TABLES="${CREATE_DYNAMODB_TABLES:-false}"
 DB_ENGINE="${DB_ENGINE:-}"
 DB_NAME="${DB_NAME:-}"
@@ -17,14 +17,6 @@ fi
 
 if [ "${DB_ENGINE}" = "sqlite3" ] && [ -n "${DB_NAME}" ]; then
   mkdir -p "$(dirname "${DB_NAME}")"
-fi
-
-if [ -z "${RUN_DATABASE_MIGRATIONS}" ]; then
-  RUN_DATABASE_MIGRATIONS="true"
-fi
-
-if [ -z "${RUN_INITADMIN}" ]; then
-  RUN_INITADMIN="true"
 fi
 
 if [ "${CREATE_DYNAMODB_TABLES}" = "true" ]; then

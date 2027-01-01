@@ -1,13 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router';
 import type { RouteRecordRaw } from 'vue-router';
-import {
-  getUserInfo,
-  isUserInfoStale,
-  refreshToken,
-  setApiError,
-  setUserInfo,
-  userInfo,
-} from '@auth';
+import { getUserInfo, isUserInfoStale, setApiError, setUserInfo, userInfo } from '@auth';
 
 const routes: RouteRecordRaw[] = [
   {
@@ -70,13 +63,6 @@ router.beforeEach(async (to, _from, next) => {
 
     if (!data || isUserInfoStale()) {
       data = await userInfo();
-      if (!data) {
-        // Try refresh if user info fetch failed
-        const refreshSuccess = await refreshToken();
-        if (refreshSuccess) {
-          data = await userInfo();
-        }
-      }
       if (data) {
         setUserInfo(data);
       }

@@ -76,23 +76,38 @@ Any `/readyz/` 503 means the instance should not receive traffic.
 ## Deploy
 
 1. Verify `CI` / `Required Checks` and `MobileID CodeQL` are green for the release commit.
-2. Build and publish the backend image from `src/Dockerfile`.
-3. Apply database migrations before shifting traffic:
+2. Build and publish the backend image from `src/deploy/backend/Dockerfile`.
+3. Run SQL migrations exactly once as a one-off release job, using the release
+   image and production environment, before starting new application instances:
 
    ```bash
    python bootstrap/manage.py migrate --noinput
    ```
 
-4. Create or validate DynamoDB tables:
+4. If this release must create or rotate the bootstrap administrator, run
+   `initadmin` once as a separate one-off job after migrations. Inject
+   `DJANGO_SUPERUSER_USERNAME`, `DJANGO_SUPERUSER_EMAIL`, and
+   `DJANGO_SUPERUSER_PASSWORD` through the platform secret manager:
+
+   ```bash
+   python bootstrap/manage.py initadmin
+   ```
+
+   This command updates the credentials and privileges of an existing user with
+   the same username.
+
+5. Create or validate DynamoDB tables in a one-off job:
 
    ```bash
    python bootstrap/manage.py create_dynamodb_tables
    ```
 
-5. Deploy the backend image.
-6. Wait for `/readyz/` to return 200 on new instances.
-7. Deploy the frontend with the matching `VITE_API_BASE_URL`.
-8. Smoke test login, dashboard load, barcode generation, and profile update.
+6. Deploy the backend image. Keep `RUN_DATABASE_MIGRATIONS=false` and
+   `RUN_INITADMIN=false` (the defaults) on every long-lived application instance
+   so startup does not perform release operations.
+7. Wait for `/readyz/` to return 200 on new instances.
+8. Deploy the frontend with the matching `VITE_API_BASE_URL`.
+9. Smoke test login, dashboard load, barcode generation, and profile update.
 
 ## Rollback
 

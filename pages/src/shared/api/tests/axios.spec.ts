@@ -1,116 +1,153 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { AxiosError } from 'axios';
+import type { AxiosAdapter, AxiosResponse, InternalAxiosRequestConfig } from 'axios';
 
-// Capture the axios create() arguments and the response interceptor pair that
-// axios.js registers, so we can invoke the error handler directly.
-const capturedCreate = { config: null, interceptor: null };
-const apiCallMock = vi.fn();
-
-vi.mock('axios', () => {
-  const create = vi.fn((config) => {
-    capturedCreate.config = config;
-    const instance = (...args) => apiCallMock(...args);
-    instance.interceptors = {
-      response: {
-        use: (onFulfilled, onRejected) => {
-          capturedCreate.interceptor = { onFulfilled, onRejected };
-        },
-      },
-    };
-    return instance;
-  });
-  return { default: { create }, create };
-});
-
-vi.mock('@shared/config/config', () => ({
-  baseURL: 'https://api.example.test/',
+const mocks = vi.hoisted(() => ({
+  clearCookies: vi.fn(),
+  clearStorage: vi.fn(),
+  redirect: vi.fn(),
 }));
 
-const mockClearAuthCookies = vi.fn();
-const mockClearAuthStorage = vi.fn();
+vi.mock('@shared/config/config', () => ({ baseURL: 'https://api.example.test' }));
 vi.mock('@shared/utils/services/cookie', () => ({
-  clearAuthCookies: () => mockClearAuthCookies(),
-  clearAuthStorage: () => mockClearAuthStorage(),
+  clearAuthCookies: mocks.clearCookies,
+  clearAuthStorage: mocks.clearStorage,
+  getCookie: vi.fn(),
 }));
 
-async function loadAxios() {
-  capturedCreate.config = null;
-  capturedCreate.interceptor = null;
-  apiCallMock.mockReset();
-  vi.resetModules();
-  const mod = await import('@shared/api/services/axios');
-  return mod.default;
-}
+const originalFetch = global.fetch;
 
-function make401(url = '/authn/user_info/', extra = {}) {
-  return {
-    response: { status: 401 },
-    config: { url, ...extra },
+function respond(config: InternalAxiosRequestConfig, status: number, data: unknown = {}) {
+  const response: AxiosResponse = {
+    data,
+    status,
+    statusText: String(status),
+    headers: {},
+    config,
   };
+  if (status >= 400) {
+    throw new AxiosError('Request failed', 'ERR_BAD_REQUEST', config, {}, response);
+  }
+  return response;
 }
 
-describe('axios instance configuration', () => {
+function setLocation(pathname: string) {
+  let href = pathname;
+  Object.defineProperty(window, 'location', {
+    writable: true,
+    value: {
+      pathname,
+      get href() {
+        return href;
+      },
+      set href(value: string) {
+        href = value;
+        mocks.redirect(value);
+      },
+    },
+  });
+}
+
+async function loadApi(adapter: AxiosAdapter) {
+  vi.resetModules();
+  await import('@auth/api/handlers/authApi');
+  const api = (await import('@shared/api/services/axios')).default;
+  api.defaults.adapter = adapter;
+  return api;
+}
+
+describe('shared Axios client', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    setLocation('/dashboard');
+    global.fetch = vi.fn();
   });
 
-  it('creates the instance with the configured baseURL and CSRF settings', async () => {
-    await loadAxios();
+  afterEach(() => {
+    global.fetch = originalFetch;
+  });
 
-    expect(capturedCreate.config).toMatchObject({
-      baseURL: 'https://api.example.test/',
+  it('creates the instance with the configured credentials and CSRF settings', async () => {
+    const api = await loadApi(vi.fn());
+
+    expect(api.defaults).toMatchObject({
+      baseURL: 'https://api.example.test',
       withCredentials: true,
       xsrfCookieName: 'csrftoken',
       xsrfHeaderName: 'X-CSRFToken',
     });
-    expect(capturedCreate.config.headers).toMatchObject({
-      'Content-Type': 'application/json',
+    expect(api.defaults.headers['Content-Type']).toBe('application/json');
+  });
+
+  it('passes successful responses through the real interceptor chain', async () => {
+    const api = await loadApi(async (config) => respond(config, 200, { ok: true }));
+
+    await expect(api.get('/status/')).resolves.toMatchObject({
+      status: 200,
+      data: { ok: true },
     });
+    expect(global.fetch).not.toHaveBeenCalled();
   });
 
-  it('registers a response interceptor pair on the instance', async () => {
-    await loadAxios();
+  it('passes through non-401 errors without refreshing', async () => {
+    const api = await loadApi(async (config) => respond(config, 500));
 
-    expect(capturedCreate.interceptor).not.toBeNull();
-    // Success handler passes responses through unchanged.
-    const res = { data: {} };
-    expect(capturedCreate.interceptor.onFulfilled(res)).toBe(res);
+    await expect(api.get('/status/')).rejects.toMatchObject({ response: { status: 500 } });
+    expect(global.fetch).not.toHaveBeenCalled();
+    expect(mocks.clearCookies).not.toHaveBeenCalled();
   });
-});
 
-describe('axios response error handler', () => {
-  beforeEach(async () => {
-    vi.clearAllMocks();
-    Object.defineProperty(window, 'location', {
-      writable: true,
-      value: { pathname: '/dashboard', href: '/dashboard' },
+  it('clears authentication without redirecting on the login page', async () => {
+    setLocation('/login');
+    global.fetch = vi.fn().mockResolvedValue({
+      ok: false,
+      status: 401,
+      headers: { get: () => '' },
     });
-    await loadAxios();
+    const api = await loadApi(async (config) => respond(config, 401));
+
+    await expect(api.get('/authn/user_info/')).rejects.toMatchObject({
+      response: { status: 401 },
+    });
+    expect(mocks.clearCookies).toHaveBeenCalledTimes(1);
+    expect(mocks.clearStorage).toHaveBeenCalledTimes(1);
+    expect(mocks.redirect).not.toHaveBeenCalled();
   });
 
-  it('passes through errors without a 401 response', async () => {
-    const err = { response: { status: 500 }, config: { url: '/foo' } };
+  it('refreshes authentication and retries the original request', async () => {
+    global.fetch = vi.fn().mockResolvedValue({
+      ok: true,
+      headers: { get: () => '' },
+    });
+    let attempts = 0;
+    const adapter = vi.fn(async (config) => {
+      attempts += 1;
+      return respond(config, attempts === 1 ? 401 : 200, { id: 1 });
+    });
+    const api = await loadApi(adapter);
 
-    await expect(capturedCreate.interceptor.onRejected(err)).rejects.toBe(err);
+    await expect(api.get('/authn/user_info/')).resolves.toMatchObject({
+      status: 200,
+      data: { id: 1 },
+    });
+    expect(adapter).toHaveBeenCalledTimes(2);
+    expect(global.fetch).toHaveBeenCalledTimes(1);
+    expect(mocks.clearCookies).not.toHaveBeenCalled();
   });
 
-  it('clears auth state and redirects to /login on 401', async () => {
-    const err = make401();
+  it('stops refreshing when the retried request is still unauthorized', async () => {
+    global.fetch = vi.fn().mockResolvedValue({
+      ok: true,
+      headers: { get: () => '' },
+    });
+    const api = await loadApi(async (config) => respond(config, 401));
 
-    await expect(capturedCreate.interceptor.onRejected(err)).rejects.toBe(err);
-
-    expect(mockClearAuthCookies).toHaveBeenCalled();
-    expect(mockClearAuthStorage).toHaveBeenCalled();
-    expect(window.location.href).toBe('/login');
-  });
-
-  it('does not redirect when already on the login page', async () => {
-    window.location.pathname = '/login';
-    const err = make401();
-
-    await expect(capturedCreate.interceptor.onRejected(err)).rejects.toBe(err);
-
-    expect(mockClearAuthCookies).toHaveBeenCalled();
-    expect(mockClearAuthStorage).toHaveBeenCalled();
-    expect(window.location.href).toBe('/dashboard');
+    await expect(api.get('/authn/user_info/')).rejects.toMatchObject({
+      response: { status: 401 },
+    });
+    expect(global.fetch).toHaveBeenCalledTimes(1);
+    expect(mocks.clearCookies).toHaveBeenCalledTimes(1);
+    expect(mocks.clearStorage).toHaveBeenCalledTimes(1);
+    expect(mocks.redirect).toHaveBeenCalledWith('/login');
   });
 });

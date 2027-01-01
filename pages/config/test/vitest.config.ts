@@ -27,6 +27,12 @@ export default defineConfig({
       reporter: ['text', 'html'],
       include: ['src/**/*.{js,jsx,ts,tsx,vue}'],
       exclude: ['src/app/main.ts', 'src/**/*.spec.{js,ts,jsx,tsx}', 'src/test/**'],
+      thresholds: {
+        lines: 63,
+        functions: 53,
+        branches: 50,
+        statements: 62,
+      },
     },
   },
 });
