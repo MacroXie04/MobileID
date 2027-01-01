@@ -154,7 +154,7 @@ export function useHomeLogic() {
         serverStatus.value = 'Network Error';
         logger.error('Network error:', err.message);
       } else {
-        serverStatus.value = 'Error';
+        serverStatus.value = err.responseData?.message || 'Error';
         logger.error('Barcode generation error:', err);
       }
     } finally {

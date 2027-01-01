@@ -77,6 +77,26 @@ describe('useHomeLogic', () => {
     expect(logic.avatarSrc.value).toBe('data:image/png;base64,abc');
   });
 
+  it('shows the backend message when barcode generation reaches a usage limit', async () => {
+    mockApiGenerateBarcode.mockRejectedValue(
+      Object.assign(new Error('API call failed: 409'), {
+        status: 409,
+        responseData: {
+          status: 'error',
+          message: 'Daily usage limit of 2 scans has been reached',
+        },
+      })
+    );
+
+    const { useHomeLogic } = await import('@home/composables/useHomeLogic');
+    const logic = useHomeLogic();
+
+    await logic.handleGenerate();
+
+    expect(logic.serverStatus.value).toBe('Daily usage limit of 2 scans has been reached');
+    expect(logic.loading.value).toBe(false);
+  });
+
   it('shows a display error and resumes detection when barcode rendering fails', async () => {
     mockApiGenerateBarcode.mockResolvedValue({
       status: 'success',

@@ -47,28 +47,13 @@ describe('auth API', () => {
       expect(mockRefreshToken).not.toHaveBeenCalled();
     });
 
-    it('should refresh once when the first session lookup returns unauthenticated', async () => {
-      const mockUser = { id: 1, username: 'testuser' };
-      mockApiRequest
-        .mockRejectedValueOnce(new ApiError('Unauthorized', 401, {}))
-        .mockResolvedValueOnce(mockUser);
-      mockRefreshToken.mockResolvedValueOnce(true);
-
-      const result = await establishAuthenticatedSession();
-
-      expect(mockRefreshToken).toHaveBeenCalledTimes(1);
-      expect(mockApiRequest).toHaveBeenNthCalledWith(1, '/authn/user_info/');
-      expect(mockApiRequest).toHaveBeenNthCalledWith(2, '/authn/user_info/');
-      expect(result).toEqual(mockUser);
-    });
-
-    it('should return null when refresh cannot restore the session', async () => {
+    it('should return null when the request remains unauthenticated', async () => {
       mockApiRequest.mockRejectedValueOnce(new ApiError('Unauthorized', 401, {}));
-      mockRefreshToken.mockResolvedValueOnce(false);
 
       const result = await establishAuthenticatedSession();
 
-      expect(mockRefreshToken).toHaveBeenCalledTimes(1);
+      expect(mockRefreshToken).not.toHaveBeenCalled();
+      expect(mockApiRequest).toHaveBeenCalledTimes(1);
       expect(result).toBeNull();
     });
 

@@ -23,9 +23,15 @@ class FailedLoginOperations:
     ) -> dict:
         now = _now_iso()
         lockout_duration = lockout_duration or timedelta(minutes=30)
-        try:
-            resp = _table().update_item(
-                Key={"pk": f"FAILED#{username}", "sk": "ATTEMPT"},
+        table = _table()
+        key = {"pk": f"FAILED#{username}", "sk": "ATTEMPT"}
+        conditional_check_failed = (
+            table.meta.client.exceptions.ConditionalCheckFailedException
+        )
+
+        def increment() -> dict:
+            resp = table.update_item(
+                Key=key,
                 UpdateExpression=(
                     "SET attempt_count = attempt_count + :inc, "
                     "last_attempt = :now, ip_address = :ip"
@@ -38,8 +44,11 @@ class FailedLoginOperations:
                 },
                 ReturnValues="ALL_NEW",
             )
-            item = resp.get("Attributes", {})
-        except _table().meta.client.exceptions.ConditionalCheckFailedException:
+            return resp.get("Attributes", {})
+
+        try:
+            item = increment()
+        except conditional_check_failed:
             item = {
                 "pk": f"FAILED#{username}",
                 "sk": "ATTEMPT",
@@ -50,17 +59,28 @@ class FailedLoginOperations:
                 "last_attempt": now,
                 "created_at": now,
             }
-            _table().put_item(Item=item)
+            try:
+                table.put_item(Item=item, ConditionExpression=Attr("pk").not_exists())
+            except conditional_check_failed:
+                item = increment()
 
         count = int(item.get("attempt_count", 0))
         if count >= max_attempts and not item.get("locked_until"):
             locked_until = (timezone.now() + lockout_duration).isoformat()
-            _table().update_item(
-                Key={"pk": f"FAILED#{username}", "sk": "ATTEMPT"},
-                UpdateExpression="SET locked_until = :lu",
-                ExpressionAttributeValues={":lu": locked_until},
-            )
-            item["locked_until"] = locked_until
+            try:
+                resp = table.update_item(
+                    Key=key,
+                    UpdateExpression="SET locked_until = :lu",
+                    ConditionExpression=(
+                        Attr("attempt_count").gte(max_attempts)
+                        & Attr("locked_until").not_exists()
+                    ),
+                    ExpressionAttributeValues={":lu": locked_until},
+                    ReturnValues="ALL_NEW",
+                )
+                item = resp.get("Attributes", item)
+            except conditional_check_failed:
+                item = table.get_item(Key=key, ConsistentRead=True).get("Item", item)
         return item
 
     @staticmethod

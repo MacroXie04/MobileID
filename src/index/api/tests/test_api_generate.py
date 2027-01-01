@@ -1,3 +1,5 @@
+from unittest.mock import patch
+
 from authn.services.engine import create_user_profile
 from django.contrib.auth.models import User
 from django.urls import reverse
@@ -36,8 +38,49 @@ class GenerateBarcodeAPITest(DynamoDBTestMixin, APITestCase):
         url = reverse("index:api_generate_barcode")
         response = self.client.post(url)
 
-        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
         self.assertEqual(response.data["status"], "error")
+
+    def test_generate_barcode_permission_denied(self):
+        result = {"status": "error", "message": "Permission Denied."}
+        with patch(
+            "index.api.handlers.barcode.generate_barcode",
+            return_value=result,
+        ):
+            response = self.client.post(reverse("index:api_generate_barcode"))
+
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+        self.assertEqual(response.data, result)
+
+    def test_generate_barcode_usage_limit(self):
+        result = {
+            "status": "error",
+            "message": "Daily usage limit of 2 scans has been reached",
+        }
+        with patch(
+            "index.api.handlers.barcode.generate_barcode",
+            return_value=result,
+        ):
+            response = self.client.post(reverse("index:api_generate_barcode"))
+
+        self.assertEqual(response.status_code, status.HTTP_409_CONFLICT)
+        self.assertEqual(response.data, result)
+
+    def test_generate_barcode_success_response_is_unchanged(self):
+        result = {
+            "status": "success",
+            "message": "Dynamic: 1234",
+            "barcode_type": "DynamicBarcode",
+            "barcode": "202701011200001234",
+        }
+        with patch(
+            "index.api.handlers.barcode.generate_barcode",
+            return_value=result,
+        ):
+            response = self.client.post(reverse("index:api_generate_barcode"))
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.data, result)
 
     def test_generate_barcode_unauthenticated(self):
         """Test barcode generation without authentication"""

@@ -21,6 +21,7 @@
     "../build/vite.config.ts",
     "../test/vitest.config.ts",
     "../test/playwright.config.ts",
+    "../test/playwright.live.config.ts",
     "../test/playwright.preview.config.ts"
   ]
 }

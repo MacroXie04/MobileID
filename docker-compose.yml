@@ -1,10 +1,9 @@
 services:
   backend:
-    build: ./src
-    command: >
-      sh -c "python manage.py migrate --noinput &&
-             python manage.py create_dynamodb_tables &&
-             python manage.py runserver 0.0.0.0:8000"
+    build:
+      context: ./src
+      dockerfile: deploy/backend/Dockerfile
+    command: python bootstrap/manage.py runserver 0.0.0.0:8000
     volumes:
       - ./src:/app
     ports:

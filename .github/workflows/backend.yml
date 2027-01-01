@@ -16,7 +16,7 @@ jobs:
       - name: Check repository structure
         run: python3 scripts/check_structure.py
       - working-directory: ./src
-        run: pip install -r requirements/dev.txt
+        run: python -m pip install --no-deps -r requirements/dev.txt
       - working-directory: ./src
         run: black --check .
       - working-directory: ./src
@@ -64,7 +64,7 @@ jobs:
         with:
           python-version: "3.12"
       - working-directory: ./src
-        run: pip install -r requirements/base.txt
+        run: python -m pip install --no-deps -r requirements/base.txt
       - working-directory: ./src
         env:
           DJANGO_SETTINGS_MODULE: core.settings.modules.dev
@@ -87,7 +87,7 @@ jobs:
         with:
           python-version: "3.12"
       - working-directory: ./src
-        run: pip install -r requirements/dev.txt
+        run: python -m pip install --no-deps -r requirements/dev.txt
       - working-directory: ./src
         env:
           TESTING: "True"

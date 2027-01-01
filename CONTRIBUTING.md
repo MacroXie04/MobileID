@@ -13,7 +13,7 @@ Detailed instructions are in [Local development](docs/guide/local-development.md
 cd src
 python -m venv .venv
 source .venv/bin/activate
-pip install -r requirements/dev.txt
+python -m pip install --no-deps -r requirements/dev.txt
 cp config/env.example local/.env
 python bootstrap/manage.py migrate
 python bootstrap/manage.py runserver

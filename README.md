@@ -21,14 +21,14 @@ security-support data.
 
 ## Quick Start
 
-Backend prerequisites are Python 3.12+ and the dependencies in
+Backend prerequisites are Python 3.12+ and the locked dependencies in
 `src/requirements/dev.txt`.
 
 ```bash
 cd src
 python -m venv .venv
 source .venv/bin/activate
-pip install -r requirements/dev.txt
+python -m pip install --no-deps -r requirements/dev.txt
 cp config/env.example local/.env
 python bootstrap/manage.py migrate
 python bootstrap/manage.py create_dynamodb_tables
@@ -44,11 +44,32 @@ yarn dev
 ```
 
 The API listens on `http://localhost:8000`; the SPA listens on
-`http://localhost:5173`. To start Django, PostgreSQL, and DynamoDB Local together:
+`http://localhost:5173`. For the first full Docker startup, build the backend and
+run database setup as separate one-off commands. Compose starts the required
+dependencies for each `run` command:
 
 ```bash
-docker compose up --build
+docker compose build backend
+docker compose run --rm backend python bootstrap/manage.py migrate --noinput
+docker compose run --rm backend python bootstrap/manage.py create_dynamodb_tables
+docker compose up
 ```
+
+To create or update a local administrator, provide all three credentials to a
+separate one-off command. Use local-only values in this example:
+
+```bash
+docker compose run --rm \
+  -e DJANGO_SUPERUSER_USERNAME=admin \
+  -e DJANGO_SUPERUSER_EMAIL=admin@example.com \
+  -e DJANGO_SUPERUSER_PASSWORD=local-admin-password \
+  backend python bootstrap/manage.py initadmin
+```
+
+Later starts only need `docker compose up --build`. Production migrations and
+administrator initialization are explicit release operations; see the
+[runbook](docs/operations/runbook.md#deploy). Application instances default to
+`RUN_DATABASE_MIGRATIONS=false` and `RUN_INITADMIN=false`.
 
 ## Verification
 

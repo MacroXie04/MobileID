@@ -1,9 +1,44 @@
 import { ApiError, apiRequest } from '@shared/api/services/client';
+import api from '@shared/api/services/axios';
 import { clearAuthCookies, clearAuthStorage } from '@shared/utils/services/cookie';
 import { clearUserInfo } from '@auth/state/authState';
 import { logger } from '@shared/utils/services/logger';
 import { refreshToken } from './tokenRefresh';
+import type { InternalAxiosRequestConfig } from 'axios';
 import type { AuthUser, LoginResponse, RegisterPayload, RegisterResponse } from '@auth/types/auth';
+
+type RetryableRequestConfig = InternalAxiosRequestConfig & { _authRetry?: boolean };
+
+let isRedirectingToLogin = false;
+
+function handleRefreshFailure() {
+  clearAuthCookies();
+  clearAuthStorage();
+  if (!isRedirectingToLogin && !window.location.pathname.includes('/login')) {
+    isRedirectingToLogin = true;
+    window.location.href = '/login';
+  }
+}
+
+api.interceptors.response.use(
+  (response) => response,
+  async (error) => {
+    const request = error.config as RetryableRequestConfig | undefined;
+    if (error.response?.status !== 401 || !request || isRedirectingToLogin) {
+      return Promise.reject(error);
+    }
+
+    if (!request._authRetry) {
+      request._authRetry = true;
+      if (await refreshToken()) {
+        return api(request);
+      }
+    }
+
+    handleRefreshFailure();
+    return Promise.reject(error);
+  }
+);
 
 export async function login(username: string, password: string): Promise<LoginResponse> {
   try {
@@ -42,17 +77,7 @@ export async function userInfo(): Promise<AuthUser | null> {
 }
 
 export async function establishAuthenticatedSession(): Promise<AuthUser | null> {
-  const user = await userInfo();
-  if (user) {
-    return user;
-  }
-
-  const refreshed = await refreshToken();
-  if (!refreshed) {
-    return null;
-  }
-
-  return await userInfo();
+  return userInfo();
 }
 
 export async function logout() {

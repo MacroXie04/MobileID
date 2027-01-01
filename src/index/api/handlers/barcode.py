@@ -2,6 +2,7 @@ import logging
 
 from index.repositories.facades import SettingsRepository
 from index.services.barcode.engine import generate_barcode
+from rest_framework import status
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -63,4 +64,15 @@ class GenerateBarcodeAPIView(APIView):
 
     def post(self, request, *args, **kwargs):
         result = generate_barcode(request.user)
-        return Response(result, status=200)
+        http_status = status.HTTP_200_OK
+
+        if result.get("status") == "error":
+            message = result.get("message", "")
+            if message == "Permission Denied.":
+                http_status = status.HTTP_403_FORBIDDEN
+            elif "usage limit" in message.lower():
+                http_status = status.HTTP_409_CONFLICT
+            else:
+                http_status = status.HTTP_400_BAD_REQUEST
+
+        return Response(result, status=http_status)

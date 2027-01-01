@@ -110,27 +110,26 @@ describe('router beforeEach guard', () => {
     expect(next).toHaveBeenCalledWith();
   });
 
-  it('falls back to refresh when userInfo fetch returns null', async () => {
-    mockUserInfo.mockResolvedValueOnce(null).mockResolvedValueOnce({ is_activated: true });
-    mockRefreshToken.mockResolvedValue(true);
+  it('uses the session returned after the Axios refresh', async () => {
+    mockUserInfo.mockResolvedValue({ is_activated: true });
     const next = vi.fn();
 
     await guard(makeTo(), {}, next);
 
-    expect(mockRefreshToken).toHaveBeenCalledTimes(1);
-    expect(mockUserInfo).toHaveBeenCalledTimes(2);
+    expect(mockRefreshToken).not.toHaveBeenCalled();
+    expect(mockUserInfo).toHaveBeenCalledTimes(1);
     expect(mockSetUserInfo).toHaveBeenCalledWith({ is_activated: true });
     expect(next).toHaveBeenCalledWith();
   });
 
-  it('redirects to /login when refresh also fails', async () => {
+  it('redirects to /login without repeating a failed refresh', async () => {
     mockUserInfo.mockResolvedValue(null);
-    mockRefreshToken.mockResolvedValue(false);
     const to = makeTo({ fullPath: '/dashboard' });
     const next = vi.fn();
 
     await guard(to, {}, next);
 
+    expect(mockRefreshToken).not.toHaveBeenCalled();
     expect(next).toHaveBeenCalledWith({
       path: '/login',
       query: { redirect: '/dashboard' },

@@ -1,7 +1,12 @@
+import logging
 from datetime import datetime
 
 from authn.runtime.session_revocation import SESSION_REVOCATION_MATCH_WINDOW_SECONDS
 from .base import _now_iso, _table, _to_epoch
+
+logger = logging.getLogger(__name__)
+
+_BATCH_GET_MAX_ATTEMPTS = 3
 
 
 class BlacklistOperations:
@@ -43,10 +48,23 @@ class BlacklistOperations:
         ]
         table_name = settings.DYNAMODB_TABLES["auth_security"]
         keys = [{"pk": f"JTI#{jti}", "sk": "BLACKLIST"} for jti in possible_jtis]
-        resp = get_resource().batch_get_item(
-            RequestItems={table_name: {"Keys": keys, "ProjectionExpression": "pk"}}
+        request_items = {table_name: {"Keys": keys, "ProjectionExpression": "pk"}}
+        resource = get_resource()
+        for _ in range(_BATCH_GET_MAX_ATTEMPTS):
+            resp = resource.batch_get_item(RequestItems=request_items)
+            if resp.get("Responses", {}).get(table_name, []):
+                return True
+            unprocessed = resp.get("UnprocessedKeys", {})
+            if not unprocessed.get(table_name, {}).get("Keys"):
+                return False
+            request_items = unprocessed
+
+        logger.warning(
+            "Session revocation check has unprocessed keys after %d attempts; "
+            "failing closed",
+            _BATCH_GET_MAX_ATTEMPTS,
         )
-        return bool(resp.get("Responses", {}).get(table_name, []))
+        return True
 
     @staticmethod
     def blacklist_session(user_id: int, session_key: str, expires_at: datetime) -> None:

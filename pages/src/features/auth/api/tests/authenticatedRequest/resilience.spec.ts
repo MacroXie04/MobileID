@@ -133,6 +133,24 @@ describe('apiCallWithAutoRefresh', () => {
     }
   });
 
+  it('should preserve HTTP errors with message-only responses', async () => {
+    const errorResponse = {
+      status: 'error',
+      message: 'Daily usage limit of 2 scans has been reached',
+    };
+    global.fetch.mockResolvedValue({
+      ok: false,
+      status: 409,
+      headers: { get: () => 'application/json' },
+      json: () => Promise.resolve(errorResponse),
+    });
+
+    await expect(api.apiCallWithAutoRefresh('/test/', { method: 'POST' })).rejects.toMatchObject({
+      status: 409,
+      responseData: errorResponse,
+    });
+  });
+
   it('should set up abort controller with timeout', async () => {
     global.fetch.mockResolvedValue({
       ok: true,

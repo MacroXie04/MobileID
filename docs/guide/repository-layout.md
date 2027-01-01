@@ -31,7 +31,7 @@
     |-- core/                         # settings, health, middleware, DynamoDB
     |-- index/                        # barcode APIs, repositories, services
     |-- config/                       # lint, security, environment templates
-    |-- requirements/                 # base and development dependencies
+    |-- requirements/                 # dependency sources and pip-tools lockfiles
     |-- bootstrap/                    # manage.py and the runtime entrypoint
     |-- deploy/backend/               # Dockerfile and Docker ignore rules
     `-- local/                        # ignored environment, database, and coverage state

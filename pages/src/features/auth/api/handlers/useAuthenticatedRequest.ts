@@ -134,7 +134,7 @@ export function useAuthenticatedRequest() {
         throw err;
       }
 
-      if (err?.status && err?.errors) {
+      if (err?.status) {
         throw err;
       }
 

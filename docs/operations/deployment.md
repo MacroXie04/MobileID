@@ -14,20 +14,22 @@ Backend deployment basics:
    variables.
 6. Configure DynamoDB region, table prefix, and IAM permissions.
 7. Use `PERSISTENCE_MODE=hybrid`.
-8. Run migrations before shifting traffic.
-9. Create or verify DynamoDB tables.
-10. Gate rollout on `/readyz/`.
+8. Run migrations as a one-off release job before shifting traffic.
+9. If needed, initialize or rotate the administrator in a separate one-off job.
+10. Create or verify DynamoDB tables.
+11. Gate rollout on `/readyz/`.
 
 Backend container notes:
 
-- `src/Dockerfile` builds a Python 3.12 slim runtime image.
+- `src/deploy/backend/Dockerfile` builds a Python 3.12 slim runtime image.
 - The runtime runs as a non-root `app` user.
-- `src/run.sh` can run migrations, initialize an admin user, optionally create
-  DynamoDB tables, and start Gunicorn on port `8080`.
+- `src/bootstrap/run.sh` starts Gunicorn on port `8080`.
+- `RUN_DATABASE_MIGRATIONS` and `RUN_INITADMIN` both default to `false`. Setting
+  either to `true` explicitly enables that startup operation; reserve these
+  overrides for a deliberately single instance to avoid startup races.
+- Prefer the one-off management commands in the runbook for release operations.
 - `CREATE_DYNAMODB_TABLES=true` makes `run.sh` call
-  `python bootstrap/manage.py create_dynamodb_tables`.
-- `RUN_DATABASE_MIGRATIONS=false` skips runtime migrations.
-- `RUN_INITADMIN=false` skips superuser bootstrapping.
+  `python bootstrap/manage.py create_dynamodb_tables` before starting Gunicorn.
 
 Frontend deployment basics:
 

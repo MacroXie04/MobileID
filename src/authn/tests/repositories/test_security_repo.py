@@ -1,7 +1,8 @@
 from datetime import timedelta
+from unittest.mock import patch
 
+from django.conf import settings
 from django.test import TestCase
-
 from django.utils import timezone
 
 from authn.repositories.facades import SecurityRepository
@@ -82,4 +83,64 @@ class SessionRevocationTests(DynamoDBCleanupMixin, TestCase):
         )
         self.assertFalse(
             SecurityRepository.check_session_revocation(user_id=2, token_iat=1700000000)
+        )
+
+
+class SessionRevocationBatchTests(TestCase):
+    @patch("core.dynamodb.runtime.client.get_resource")
+    def test_retries_unprocessed_keys(self, get_resource):
+        table_name = settings.DYNAMODB_TABLES["auth_security"]
+        key = {"pk": "JTI#session_1_100", "sk": "BLACKLIST"}
+        unprocessed = {table_name: {"Keys": [key], "ProjectionExpression": "pk"}}
+        batch_get = get_resource.return_value.batch_get_item
+        batch_get.side_effect = [
+            {"Responses": {}, "UnprocessedKeys": unprocessed},
+            {"Responses": {table_name: [{"pk": key["pk"]}]}},
+        ]
+
+        self.assertTrue(
+            SecurityRepository.check_session_revocation(
+                user_id=1, token_iat=100, window=0
+            )
+        )
+        self.assertEqual(batch_get.call_count, 2)
+        batch_get.assert_called_with(RequestItems=unprocessed)
+
+    @patch("core.dynamodb.runtime.client.get_resource")
+    def test_fails_closed_when_unprocessed_keys_exhaust_attempts(self, get_resource):
+        table_name = settings.DYNAMODB_TABLES["auth_security"]
+        key = {"pk": "JTI#session_1_100", "sk": "BLACKLIST"}
+        unprocessed = {table_name: {"Keys": [key], "ProjectionExpression": "pk"}}
+        batch_get = get_resource.return_value.batch_get_item
+        batch_get.return_value = {"Responses": {}, "UnprocessedKeys": unprocessed}
+
+        with self.assertLogs(
+            "authn.repositories.security.blacklist", level="WARNING"
+        ) as logs:
+            self.assertTrue(
+                SecurityRepository.check_session_revocation(
+                    user_id=1, token_iat=100, window=0
+                )
+            )
+
+        self.assertEqual(batch_get.call_count, 3)
+        self.assertIn("failing closed", logs.output[0])
+
+    @patch("core.dynamodb.runtime.client.get_resource")
+    def test_success_without_unprocessed_keys_does_not_retry(self, get_resource):
+        table_name = settings.DYNAMODB_TABLES["auth_security"]
+        key = {"pk": "JTI#session_1_100", "sk": "BLACKLIST"}
+        batch_get = get_resource.return_value.batch_get_item
+        batch_get.return_value = {
+            "Responses": {table_name: []},
+            "UnprocessedKeys": {},
+        }
+
+        self.assertFalse(
+            SecurityRepository.check_session_revocation(
+                user_id=1, token_iat=100, window=0
+            )
+        )
+        batch_get.assert_called_once_with(
+            RequestItems={table_name: {"Keys": [key], "ProjectionExpression": "pk"}}
         )
